@@ -3,10 +3,11 @@
 import { useEffect } from "react";
 import { createPortal, useFormStatus } from "react-dom";
 import { APP_NAME } from "@/lib/brand";
+import { CoinDrop } from "./coin-drop";
 
 /**
  * Full-screen brand moment for the big jumps (signing in, signing out, a new password): the
- * logo's two bars breathe while the next screen is on its way, so the wait reads as intended.
+ * app icon, where coins keep falling into the pot while the next screen is on its way.
  */
 export function Splash({ text }: { text: string }) {
   // Into <body>: inside a glass card, backdrop-filter would trap a fixed overlay in the card.
@@ -14,11 +15,9 @@ export function Splash({ text }: { text: string }) {
   return createPortal(
     <div className="splash" role="status" aria-live="polite">
       <span aria-hidden="true" className="splash-mark">
-        <span className="breathe h-2.5 w-[58%] origin-right rounded-l-full bg-white" />
-        <span className="breathe h-2.5 flex-1 origin-left rounded-r-full bg-white/55 [animation-delay:-0.6s]" />
-        <span className="absolute left-1/2 top-3.5 h-7 w-0.5 bg-white/80" />
+        <CoinDrop loop className="size-[5.25rem]" />
       </span>
-      <p className="display text-3xl">{APP_NAME}</p>
+      <p className="font-display text-4xl font-extrabold lowercase tracking-[-0.02em]">{APP_NAME}</p>
       <p className="text-sm font-medium text-ink-2">{text}</p>
     </div>,
     document.body,

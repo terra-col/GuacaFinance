@@ -5,10 +5,10 @@ import { useId } from "react";
  * slot of the pot, the pot sinks a little and bounces back. Plays once on mount; with reduced motion
  * the coin is simply gone and the pot stays still (see .coin-drop in globals.css).
  */
-export function CoinDrop({ className = "size-8" }: { className?: string }) {
+export function CoinDrop({ className = "size-8", loop = false }: { className?: string; /** Keep dropping coins (the splash, while the next screen loads). */ loop?: boolean }) {
   const id = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 -20 120 140" className={`coin-drop shrink-0 overflow-visible ${className}`} aria-hidden="true">
+    <svg viewBox="0 -20 120 140" className={`coin-drop shrink-0 overflow-visible ${loop ? "coin-drop-loop" : ""} ${className}`} aria-hidden="true">
       <defs>
         <linearGradient id={`${id}o`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fff0b0" />

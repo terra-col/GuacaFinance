@@ -1,6 +1,8 @@
+import { CoinDrop } from "./coin-drop";
+
 /**
  * Loading placeholders shaped like the screen that is coming, with a light
- * sweeping across them, and the logo's two bars breathing at the top.
+ * sweeping across them, and the app icon at the top with coins falling into the pot.
  */
 function Bar({ className = "" }: { className?: string }) {
   return <div className={`shine ${className}`} />;
@@ -11,11 +13,10 @@ export function LoadingMark({ text }: { text: string }) {
     <div className="flex items-center gap-3 pt-2" role="status">
       <span
         aria-hidden="true"
-        className="relative flex size-9 items-center gap-0.5 rounded-xl px-1.5 shadow-lg"
-        style={{ background: "linear-gradient(135deg, #4a2a1d, #120d0b)" }}
+        className="flex size-10 items-center justify-center rounded-xl pt-0.5 shadow-lg"
+        style={{ background: "radial-gradient(70% 55% at 50% 22%, rgb(255 207 90 / 0.3), transparent 70%), linear-gradient(135deg, #4a2a1d, #120d0b)" }}
       >
-        <span className="breathe h-1.5 w-[58%] origin-right rounded-l-full bg-white" />
-        <span className="breathe h-1.5 flex-1 origin-left rounded-r-full bg-white/55 [animation-delay:-0.6s]" />
+        <CoinDrop loop className="size-7" />
       </span>
       <span className="text-sm font-medium text-ink-2">{text}</span>
     </div>
