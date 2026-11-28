@@ -1,7 +1,7 @@
 import { formatCOP, type CurrencyBalance } from "@/lib/finance";
 import { CURRENCIES, PESOS, formatMain, showsForeign, type MainCurrency } from "@/lib/currency";
 import { BalanceDetail } from "./balance-detail";
-import { AnimatedNumber } from "./animated-number";
+import { RollingNumber } from "./rolling-number";
 
 /**
  * The opening tile: what you have and what you owe as two glowing bars that
@@ -48,7 +48,7 @@ export function BalanceBeam({
           )}
         </div>
         <p className="hero-number display mt-2 leading-none" style={{ "--chars": fmt(net).length } as React.CSSProperties}>
-          <AnimatedNumber value={net} from={previousNet ?? net} main={main} />
+          <RollingNumber value={net} main={main} storageKey="balance" />
         </p>
         <p className="mt-3 text-ink-2">{net >= 0 ? "Tienes más de lo que debes." : "Debes más de lo que tienes."}</p>
         {(mixed || converted) && (
