@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { budgetViews, incomeChecklist, incomeRow, monthPlan, type Income } from "./budget.ts";
+import { budgetViews, incomeChecklist, incomeRow, monthPlan, planSpending, type Income } from "./budget.ts";
 import { billStatus, monthlyChecklist, nextBillDate, planMonths, type Account, type Bill, type Planned, type Skip, type Tx } from "./finance.ts";
 import { advise } from "./advice.ts";
 import { buildCalendar } from "./ics.ts";
@@ -241,4 +241,45 @@ test("budgets: a category of one's own counts its movements, whatever the capita
   ];
   const [fuel] = budgetViews([{ id: "g", category: "gasolina", amount: 400_000 }], txs, "2026-11", "2026-11-10");
   assert.deepEqual([fuel.spent, fuel.left], [200_000, 200_000]);
+});
+
+test("month plan: free takes what was spent, over the caps and outside the budgets", () => {
+  const accounts = [{ id: "cash", kind: "cash" as const }, { id: "bank", kind: "savings" as const }, { id: "card", kind: "credit_card" as const }];
+  const txs = [
+    tx({ amount: 1_400_000, category: "Mercado", account_id: "bank" }), // over its cap of 1.200.000
+    tx({ amount: 200_000, category: "ocio " }), // under its cap: the whole cap stays reserved
+    tx({ amount: 600_000, category: "Regalos" }), // no budget
+    tx({ amount: 300_000, category: "Regalos", account_id: "card" }), // a card purchase: it comes in the card's payment
+    tx({ amount: 90_000, category: "Hogar", bill_id: "internet" }), // a fixed bill: already an obligation
+    tx({ amount: 50_000, category: "Ajuste de saldo" }),
+    tx({ amount: 80_000, category: "Regalos", occurred_on: "2026-10-30" }), // another month
+    tx({ id: "house-tx", amount: 120_000, category: "Hogar" }), // a house receipt
+    tx({ id: "split", amount: 100_000, category: "Comida" }), // divided: one's share counts instead
+    tx({ kind: "transfer", amount: 500_000, account_id: "bank", source_account_id: "cash" }),
+  ];
+  const flows = [
+    ...txs.filter((t) => t.id !== "split"),
+    tx({ id: "shared-e1", account_id: "", source: "shared", amount: 40_000, category: "Comida" }), // share of «split»
+    tx({ id: "shared-e2", account_id: "", source: "shared", amount: 25_000, category: "Comida" }), // a friend paid
+    tx({ id: "shared-e3", account_id: "", source: "shared", amount: 60_000, category: "Hogar" }), // a house receipt divided
+  ];
+  const spending = planSpending(txs, flows, accounts, "2026-11", [{ tx_id: "split", entry_id: "e1" }], { links: [{ tx_id: "house-tx" }], payments: [{ entry_id: "e3" }] });
+  assert.deepEqual(spending.map((t) => t.amount).sort((a, b) => a - b), [25_000, 40_000, 200_000, 600_000, 1_400_000]);
+
+  const plan = monthPlan([{ ...incomeChecklist([salary], [], "2026-11", "2026-11-28")[0] }], [], [
+    { id: "m", category: "Mercado", amount: 1_200_000 },
+    { id: "o", category: "Ocio", amount: 500_000 },
+  ], spending);
+  assert.equal(plan.budgets, 1_400_000 + 500_000);
+  assert.equal(plan.overBudget, 200_000);
+  assert.equal(plan.outside, 600_000 + 65_000);
+  assert.equal(plan.free, 7_500_000 - 1_900_000 - 665_000);
+  // With nothing spent it is as before: income − caps.
+  assert.equal(monthPlan(incomeChecklist([salary], [], "2026-11", "2026-11-28"), [], [{ id: "o", category: "Ocio", amount: 500_000 }]).free, 7_000_000);
+});
+
+test("month plan: a share put on a card is not counted twice", () => {
+  const txs = [tx({ id: "dinner", account_id: "card", amount: 150_000, category: "Comida" })];
+  const flows = [tx({ id: "shared-e1", account_id: "", source: "shared", amount: 50_000, category: "Comida" })];
+  assert.deepEqual(planSpending(txs, flows, [{ id: "card", kind: "credit_card" }], "2026-11", [{ tx_id: "dinner", entry_id: "e1" }]), []);
 });

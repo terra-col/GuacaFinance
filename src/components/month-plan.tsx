@@ -2,16 +2,17 @@ import type { MonthPlan } from "@/lib/budget";
 import { PESOS, formatMain, type MainCurrency } from "@/lib/currency";
 
 /**
- * Income − obligations − budgets = free money, as one bar split into what the
- * salary already has a destination for and what is left to decide.
+ * Income − obligations − budgets − spending outside them = free money, as one bar split into
+ * what the salary already has a destination for (or already went) and what is left to decide.
  */
 export function MonthPlanCard({ plan, compact = false, main = PESOS }: { plan: MonthPlan; compact?: boolean; /** Shown in the main currency (Ajustes). */ main?: MainCurrency }) {
   const formatCOP = (n: number) => formatMain(n, main);
   const short = plan.free < 0;
-  const whole = Math.max(plan.income, plan.obligations + plan.budgets, 1);
+  const whole = Math.max(plan.income, plan.obligations + plan.budgets + plan.outside, 1);
   const parts = [
     { key: "obl", label: "Obligaciones", value: plan.obligations, color: "var(--debt)" },
     { key: "bud", label: "Presupuestos", value: plan.budgets, color: "var(--brand)" },
+    { key: "out", label: "Fuera de presupuesto", value: plan.outside, color: "var(--debt-2)" },
     { key: "free", label: short ? "Faltante" : "Libre", value: Math.abs(plan.free), color: short ? "var(--warn)" : "var(--savings)" },
   ].filter((p) => p.value > 0);
 
@@ -27,18 +28,19 @@ export function MonthPlanCard({ plan, compact = false, main = PESOS }: { plan: M
         {plan.income === 0
           ? "Programa tu salario para ver cuánto te queda libre después de pagos y presupuestos."
           : short
-            ? `Los pagos y presupuestos superan tus ingresos por ${formatCOP(-plan.free)}. Revisa los topes o abona menos a una deuda.`
-            : `Después de pagos y presupuestos te quedan ${formatCOP(plan.free)} para ahorrar o abonar a una deuda.`}
+            ? `${plan.outside ? "Los pagos, presupuestos y gastos" : "Los pagos y presupuestos"} superan tus ingresos por ${formatCOP(-plan.free)}. Revisa los topes o abona menos a una deuda.`
+            : `Después de pagos${plan.outside ? ", presupuestos y lo que gastaste por fuera" : " y presupuestos"} te quedan ${formatCOP(plan.free)} para ahorrar o abonar a una deuda.`}
       </p>
       <div className="mt-3 flex h-4 gap-0.5 overflow-hidden rounded-full bg-line/50" role="img" aria-label={parts.map((p) => `${p.label} ${formatCOP(p.value)}`).join(", ")}>
         {parts.map((p) => (
           <div key={p.key} className="fill rounded-none first:rounded-l-full last:rounded-r-full" style={{ width: `${(p.value / whole) * 100}%`, background: p.color }} />
         ))}
       </div>
-      <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
+      <dl className={`mt-3 grid gap-2 text-sm ${plan.outside ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
         {[
           { label: "Obligaciones", value: plan.obligations, color: "var(--debt)", note: plan.unknownObligations ? `+ ${plan.unknownObligations} variable${plan.unknownObligations > 1 ? "s" : ""}` : null },
-          { label: "Presupuestos", value: plan.budgets, color: "var(--brand)", note: null },
+          { label: "Presupuestos", value: plan.budgets, color: "var(--brand)", note: plan.overBudget ? `${formatCOP(plan.overBudget)} sobre el tope` : null },
+          ...(plan.outside ? [{ label: "Fuera de presupuesto", value: plan.outside, color: "var(--debt-2)", note: "gastos sin presupuesto" }] : []),
           { label: short ? "Faltante" : "Libre", value: Math.abs(plan.free), color: short ? "var(--warn)" : "var(--savings)", note: null },
         ].map((p) => (
           <div key={p.label}>

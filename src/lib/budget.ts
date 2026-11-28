@@ -1,6 +1,6 @@
 // Budgets per category, scheduled incomes and the month's free money. Pure, tested under `node --test`.
 
-import { daysInMonth, dueDates, findPlanned, findSkip, foreignOf, monthEnd, paidMonth, shiftMonth, type ChecklistItem, type Planned, type Skip, type Tx } from "./finance.ts";
+import { daysInMonth, dueDates, findPlanned, findSkip, foreignOf, holdsMoney, isAdjustment, monthEnd, paidMonth, shiftMonth, type Account, type ChecklistItem, type Planned, type Skip, type Tx } from "./finance.ts";
 import { assign, datesIn, nextDates, type Every, type Schedule } from "./recurrence.ts";
 
 export interface Budget {
@@ -199,13 +199,52 @@ export interface MonthPlan {
   obligationsPending: number;
   /** Obligations whose amount varies and is not yet known. */
   unknownObligations: number;
+  /** Per budget, its cap or what was spent in it, whichever is larger. */
   budgets: number;
-  /** income − obligations − budgets. Negative means the month does not close. */
+  /** What was spent above the caps (already inside `budgets`). */
+  overBudget: number;
+  /** Spent in categories with no budget. */
+  outside: number;
+  /** income − obligations − budgets − outside. Negative means the month does not close. */
   free: number;
 }
 
-/** Salary − obligations − budgets: how much is left to save, prepay or spend freely. */
-export function monthPlan(incomes: IncomeItem[], checklist: ChecklistItem[], budgets: Budget[]): MonthPlan {
+const categoryKey = (c: string | null | undefined) => (c ?? "Otros").trim().toLocaleLowerCase("es");
+
+/**
+ * The month's spending «Tu mes» takes from the free money: what left savings or cash, and one's
+ * share of a shared expense. Not what already counts as an obligation (a fixed bill, a house
+ * receipt), not card purchases (they arrive in the card's payment), not adjustments.
+ */
+export function planSpending(
+  txs: Tx[],
+  flows: Tx[],
+  accounts: Pick<Account, "id" | "kind">[],
+  month: string,
+  sharedLinks: { tx_id: string; entry_id: string }[] = [],
+  house: { links: { tx_id: string }[]; payments: { entry_id: string | null }[] } = { links: [], payments: [] },
+): Tx[] {
+  const money = new Set(accounts.filter(holdsMoney).map((a) => a.id));
+  const houseTx = new Set(house.links.map((l) => l.tx_id));
+  const houseEntry = new Set(house.payments.flatMap((p) => (p.entry_id ? [p.entry_id] : [])));
+  const txOfEntry = new Map(sharedLinks.map((l) => [l.entry_id, l.tx_id]));
+  const accountOf = new Map(txs.map((t) => [t.id, t.account_id]));
+  return flows.filter((t) => {
+    if (t.kind !== "expense" || isAdjustment(t) || t.bill_id || houseTx.has(t.id) || t.occurred_on.slice(0, 7) !== month) return false;
+    if (t.source !== "shared") return money.has(t.account_id);
+    // One's share: not a house's receipt (an obligation), nor what one put on a card.
+    const entry = t.id.slice("shared-".length);
+    if (houseEntry.has(entry)) return false;
+    const own = txOfEntry.get(entry);
+    return !own || money.has(accountOf.get(own) ?? "");
+  });
+}
+
+/**
+ * Salary − obligations − budgets − spending outside them: how much is left to save, prepay or
+ * spend freely. `spending` is the month's, from planSpending.
+ */
+export function monthPlan(incomes: IncomeItem[], checklist: ChecklistItem[], budgets: Budget[], spending: Tx[] = []): MonthPlan {
   let income = 0;
   let incomePending = 0;
   for (const i of incomes) {
@@ -230,8 +269,21 @@ export function monthPlan(incomes: IncomeItem[], checklist: ChecklistItem[], bud
       obligationsPending += item.expected;
     } else unknownObligations += 1;
   }
-  const budgetTotal = budgets.reduce((sum, b) => sum + b.amount, 0);
-  return { income, incomePending, obligations, obligationsPending, unknownObligations, budgets: budgetTotal, free: income - obligations - budgetTotal };
+  const spentBy = new Map<string, number>();
+  for (const t of spending) spentBy.set(categoryKey(t.category), (spentBy.get(categoryKey(t.category)) ?? 0) + t.amount);
+  // Two budgets for one category (in different capitals) share its spending once.
+  const caps = new Map<string, number>();
+  for (const b of budgets) caps.set(categoryKey(b.category), (caps.get(categoryKey(b.category)) ?? 0) + b.amount);
+  let budgetTotal = 0;
+  let overBudget = 0;
+  for (const [key, cap] of caps) {
+    const spent = spentBy.get(key) ?? 0;
+    budgetTotal += Math.max(cap, spent);
+    overBudget += Math.max(0, spent - cap);
+  }
+  let outside = 0;
+  for (const [key, spent] of spentBy) if (!caps.has(key)) outside += spent;
+  return { income, incomePending, obligations, obligationsPending, unknownObligations, budgets: budgetTotal, overBudget, outside, free: income - obligations - budgetTotal - outside };
 }
 
 /** An income as a checklist row, so it ticks with the same component as payments. */

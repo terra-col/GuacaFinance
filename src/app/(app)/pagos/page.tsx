@@ -10,7 +10,7 @@ import { ChecklistRow } from "@/components/checklist-row";
 import { Modal } from "@/components/modal";
 import { PaidGroup } from "@/components/paid-group";
 import { MonthPlanCard } from "@/components/month-plan";
-import { incomeChecklist, incomeRow, monthPlan, nextIncomeDate } from "@/lib/budget";
+import { incomeChecklist, incomeRow, monthPlan, nextIncomeDate, planSpending } from "@/lib/budget";
 import { loadData } from "@/lib/data";
 import { byDue, currentBills, favoriteFirst, formatCOP, monthName, monthlyChecklist, nextBillDate, pendingFirst, rowKey, shiftMonth } from "@/lib/finance";
 import { isFrequent } from "@/lib/recurrence";
@@ -32,7 +32,7 @@ function Chevron({ dir }: { dir: "left" | "right" }) {
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ mes?: string; vista?: string }> }) {
-  const { accounts, txs, bills, incomes, budgets, skips, planned, plannedReady, main, planReady, goals, deposits, shared, house, user, today } = await loadData();
+  const { accounts, txs, flows, bills, incomes, budgets, skips, planned, plannedReady, main, planReady, goals, deposits, shared, house, user, today } = await loadData();
   const current = today.slice(0, 7);
   const { mes: asked, vista } = await searchParams;
   const view: PaymentsView = vista === "calendario" ? "calendario" : "lista";
@@ -156,7 +156,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   }
 
   function listBody() {
-    const plan = monthPlan(incomeItems, items, budgets);
+    const plan = monthPlan(incomeItems, items, budgets, planSpending(txs, flows, accounts, month, shared.links, house));
     // Pending first (late ones by date), then skipped; paid ones go to the folded group at the end.
     const sorted = [...items].sort(pendingFirst);
     const incomeRows = incomeItems.map(incomeRow).sort(pendingFirst);

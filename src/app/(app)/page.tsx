@@ -8,7 +8,7 @@ import { AddAccount } from "@/components/add-account";
 import { MonthPlanCard } from "@/components/month-plan";
 import { Ring } from "@/components/ring";
 import { advise, type Advice } from "@/lib/advice";
-import { incomeChecklist, monthPlan } from "@/lib/budget";
+import { incomeChecklist, monthPlan, planSpending } from "@/lib/budget";
 import { profileName } from "@/lib/brand";
 import { loadData } from "@/lib/data";
 import { balanceAt, balanceByCurrency, byDue, daysBetween, formatCOP, isDebt, monthName, monthlyChecklist, monthlySeries, relativeDay, spendingByCategory, totals } from "@/lib/finance";
@@ -56,7 +56,7 @@ function greetingLine(today: string) {
 }
 
 async function Dashboard({ searchParams }: Props) {
-  const { supabase, accounts, txs, flows, position, shared, bills, inbox, incomes, budgets, skips, planned, planReady, goals, deposits, houseNow, houseNext, user, rates, main, today } = await loadData();
+  const { supabase, accounts, txs, flows, position, shared, bills, inbox, incomes, budgets, skips, planned, planReady, goals, deposits, house, houseNow, houseNext, user, rates, main, today } = await loadData();
   const addNow = (await searchParams).nueva === "1";
   const name = profileName(user);
   const invitations = pendingCount(await loadPending(supabase, shared, user.id));
@@ -117,7 +117,7 @@ async function Dashboard({ searchParams }: Props) {
   // What is still to pay this month, soonest first.
   // Each payment once: something daily would fill the four places by itself.
   const upcoming = checklist.filter((i, at, all) => !i.paid && all.findIndex((x) => !x.paid && x.type === i.type && x.id === i.id) === at).slice(0, 4);
-  const plan = planReady && incomes.length > 0 ? monthPlan(incomeChecklist(incomes, txs, month, today, skips, planned), checklist, budgets) : null;
+  const plan = planReady && incomes.length > 0 ? monthPlan(incomeChecklist(incomes, txs, month, today, skips, planned), checklist, budgets, planSpending(txs, flows, accounts, month, shared.links, house)) : null;
   const cardLimit = debts.reduce((sum, a) => sum + (a.credit_limit ?? 0), 0);
   const cardUsed = debts.filter((a) => a.credit_limit).reduce((sum, a) => sum + Math.max(0, balanceAt(a, txs)), 0);
 

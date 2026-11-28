@@ -2,7 +2,7 @@
 // rebuilt from the database on every question. Numbers are computed here, not by the model.
 import { advise } from "./advice.ts";
 import { formatForeign, type Foreign } from "./currency.ts";
-import { budgetViews, incomeChecklist, incomeSchedule, monthPlan, type Budget, type Income } from "./budget.ts";
+import { budgetViews, incomeChecklist, incomeSchedule, monthPlan, planSpending, type Budget, type Income } from "./budget.ts";
 import { debtView } from "./debts.ts";
 import {
   KIND_LABEL,
@@ -50,6 +50,9 @@ interface Snapshot {
   /** The house receipts in the person's own list, this month's and the next. Never who else is there. */
   houseNow?: ChecklistItem[];
   houseNext?: ChecklistItem[];
+  /** Only to tell which movements a shared expense or a house receipt already counts. */
+  shared?: { links: { tx_id: string; entry_id: string }[] };
+  house?: { links: { tx_id: string }[]; payments: { entry_id: string | null }[] };
   today: string;
 }
 
@@ -64,7 +67,7 @@ const valueText = (x: Foreign) => {
   return x.amount ? formatCOP(x.amount) : f ? `valor variable, en ${f.currency}` : "valor variable";
 };
 
-export function advisorContext({ accounts, txs, bills, goals, deposits, incomes = [], budgets = [], skips = [], planned = [], purchases = [], flows = txs, position, houseNow = [], houseNext = [], today }: Snapshot): string {
+export function advisorContext({ accounts, txs, bills, goals, deposits, incomes = [], budgets = [], skips = [], planned = [], purchases = [], flows = txs, position, houseNow = [], houseNext = [], shared, house, today }: Snapshot): string {
   const lines: string[] = [];
   const t = totals(accounts, txs);
   lines.push(`Fecha de hoy: ${today} (Colombia). Montos en pesos colombianos.`);
@@ -161,9 +164,9 @@ export function advisorContext({ accounts, txs, bills, goals, deposits, incomes 
     for (const k of monthSkips) lines.push(`- ${names[k.item_id] ?? "ítem"}${k.note ? `: ${k.note}` : ""}`);
   }
   if (incomes.length) {
-    const plan = monthPlan(incomeChecklist(incomes, txs, current, today, skips, planned), [...monthlyChecklist(accounts, bills, txs, current, today, skips, planned), ...houseNow, ...goalChecklist(goals, deposits, current, today, skips)], budgets);
+    const plan = monthPlan(incomeChecklist(incomes, txs, current, today, skips, planned), [...monthlyChecklist(accounts, bills, txs, current, today, skips, planned), ...houseNow, ...goalChecklist(goals, deposits, current, today, skips)], budgets, planSpending(txs, flows, accounts, current, shared?.links, house));
     lines.push(
-      `\nReparto del mes (calculado por la app): ingresos ${formatCOP(plan.income)} − obligaciones ${formatCOP(plan.obligations)}${plan.unknownObligations ? ` (+${plan.unknownObligations} de valor variable)` : ""} − presupuestos ${formatCOP(plan.budgets)} = ${plan.free >= 0 ? "libre" : "faltante"} ${formatCOP(Math.abs(plan.free))}.`,
+      `\nReparto del mes (calculado por la app): ingresos ${formatCOP(plan.income)} − obligaciones ${formatCOP(plan.obligations)}${plan.unknownObligations ? ` (+${plan.unknownObligations} de valor variable)` : ""} − presupuestos ${formatCOP(plan.budgets)}${plan.overBudget ? ` (${formatCOP(plan.overBudget)} sobre los topes)` : ""}${plan.outside ? ` − gastos fuera de presupuesto ${formatCOP(plan.outside)}` : ""} = ${plan.free >= 0 ? "libre" : "faltante"} ${formatCOP(Math.abs(plan.free))}.`,
     );
   }
 
