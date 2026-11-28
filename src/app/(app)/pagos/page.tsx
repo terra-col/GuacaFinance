@@ -20,6 +20,7 @@ import { PaymentsCalendar } from "@/components/payments-calendar";
 import { PaymentsViews, type PaymentsView } from "@/components/payments-views";
 import { MonthArrow, MonthSlide } from "@/components/month-motion";
 import { calendarEntries, calendarTotals, calendarWeeks } from "@/lib/calendar";
+import { Icon } from "@/components/icons";
 
 function Chevron({ dir }: { dir: "left" | "right" }) {
   return (
@@ -276,7 +277,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             <div className="mt-1 flex items-baseline justify-between gap-3">
               <p className="text-right text-sm text-ink-2">
                 {done === counted.length ? (
-                  <span className="pill pill-idea text-sm">🎉 Mes al día</span>
+                  <span className="pill pill-idea gap-1 text-sm"><Icon name="done" className="size-4" /> Mes al día</span>
                 ) : (
                   <>
                     Faltan <span className="num font-medium text-ink">{formatCOP(pendingAmount)}</span>

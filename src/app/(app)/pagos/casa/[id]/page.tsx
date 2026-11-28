@@ -74,7 +74,7 @@ export default async function HousePage({ params, searchParams }: { params: Prom
               <HouseSettingsForm group={id} name={group.name} canStop={group.created_by === null || group.created_by === user.id} />
             </Modal>
           </div>
-          <Modal label="+ Recibo" title="Recibo de la casa" buttonClass="btn h-11 rounded-2xl px-4 text-sm">
+          <Modal label="+ Recibo" title="Recibo de la casa" buttonClass="btn-soft h-11 rounded-2xl px-4 text-sm">
             <HouseBillForm house={option} ownBills={own} />
           </Modal>
         </div>

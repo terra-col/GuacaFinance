@@ -27,6 +27,18 @@ const PATHS = {
   adjust: "M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4",
   // Two arrows passing each other: money between one's own accounts.
   transfer: "M4 8h14m0 0-3.5-3.5M18 8l-3.5 3.5M20 16H6m0 0 3.5-3.5M6 16l3.5 3.5",
+  // Goals: what the person is saving for.
+  sofa: "M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2",
+  phone: "M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3zM11 18h2",
+  plane: "M10.5 13.5 3 11l1.5-1.5 7.5 1 4-4.5a2 2 0 0 1 3 3l-4.5 4 1 7.5-1.5 1.5-2.5-7.5-3 2.5v2.5l-1.5 1-1-3-3-1 1-1.5h2.5z",
+  motorbike: "M5.5 18.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18.5 18.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5.5 15.5h5l3-5h3l2 5M13 6.5h2.5l1 4M8 10.5h4",
+  cap: "M2.5 9 12 4.5 21.5 9 12 13.5zM6.5 11v4.5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3V11M21.5 9v5",
+  gift: "M4 9h16v4H4zM5 13h14v8H5zM12 9v12M12 9c-1.5-3.5-6-4-6-1.5S10 9 12 9zM12 9c1.5-3.5 6-4 6-1.5S14 9 12 9z",
+  ring: "M12 21a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM9.5 8 8 5l2-2h4l2 2-1.5 3",
+  pet: "M12 20c-3 0-5-1.6-5-3.5S9 12 12 12s5 2.6 5 4.5-2 3.5-5 3.5zM6 11.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM18 11.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM9.5 8a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM14.5 8a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z",
+  buoy: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6",
+  // A check in a circle: everything paid, a goal reached.
+  done: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l2.7 2.7L16 9.5",
   palette:
     "M12 3.5a8.5 8.5 0 1 0 0 17c1.1 0 1.7-.8 1.7-1.6 0-1.1-.9-1.5-.9-2.5 0-.9.7-1.5 1.6-1.5h2.2a3.9 3.9 0 0 0 3.9-3.9C20.5 6.8 16.7 3.5 12 3.5zM7.5 12.5v.01M9 8.5v.01M13 7v.01M16.5 9.5v.01",
 } as const;
@@ -55,6 +67,33 @@ const CATEGORY: Record<string, IconName> = {
   "intereses y cargos": "interest",
   otros: "other",
 };
+
+/**
+ * Goals keep the code they were saved with (an emoji, from before the line icons): it is only a key,
+ * drawn as one of the app's icons. Pick from GOAL_ICONS; anything unknown shows the target.
+ */
+export const GOAL_ICONS = [
+  { code: "🎯", icon: "target", label: "Meta" },
+  { code: "🛋️", icon: "sofa", label: "Muebles" },
+  { code: "📱", icon: "phone", label: "Celular" },
+  { code: "✈️", icon: "plane", label: "Viaje" },
+  { code: "🏍️", icon: "motorbike", label: "Moto" },
+  { code: "🚗", icon: "transport", label: "Carro" },
+  { code: "🏠", icon: "home", label: "Casa" },
+  { code: "🎓", icon: "cap", label: "Estudio" },
+  { code: "🎁", icon: "gift", label: "Regalo" },
+  { code: "💍", icon: "ring", label: "Anillo" },
+  { code: "🐶", icon: "pet", label: "Mascota" },
+  { code: "🛟", icon: "buoy", label: "Ahorro de emergencia" },
+] as const satisfies readonly { code: string; icon: IconName; label: string }[];
+
+export const GOAL_DEFAULT = "🎯";
+export const PAYOFF_CODE = "💳";
+
+export function goalIconName(code: string | null | undefined, save: boolean): IconName {
+  if (!save) return "card";
+  return GOAL_ICONS.find((g) => g.code === code)?.icon ?? "target";
+}
 
 /** The icon for a movement: its kind for income and debt payments, its category for spending. */
 export function txIconName(tx: Pick<Tx, "kind" | "category">): IconName {

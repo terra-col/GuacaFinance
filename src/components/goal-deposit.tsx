@@ -12,7 +12,7 @@ export function GoalDeposit({ goalId, suggested }: { goalId: string; suggested: 
   if (!open) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn h-10" onClick={() => setOpen(true)}>
+        <button type="button" className="btn-soft h-10" onClick={() => setOpen(true)}>
           + Abonar
         </button>
         {state.message && <span className="rise text-sm font-semibold">✓ {state.message}</span>}

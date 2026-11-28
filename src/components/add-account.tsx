@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AccountKind } from "@/lib/finance";
 import { AccountForm } from "./account-form";
+import { Icon } from "./icons";
 
 const OPEN_EVENT = "add-account";
 
@@ -90,7 +91,7 @@ export function AddAccount({
               Nueva cuenta
             </h2>
             <button type="button" onClick={close} className="btn-quiet size-10 p-0 text-lg" aria-label="Cerrar">
-              ✕
+              <Icon name="close" className="size-5" />
             </button>
           </div>
           <AccountForm key={round} today={today} onSaved={onSaved} initialKind={kinds && !kinds.includes(kind) ? kinds[0] : kind} kinds={kinds} />

@@ -6,7 +6,7 @@ import type { Goal } from "@/lib/goals";
 import { DateField } from "./date-field";
 import { EmojiPicker } from "./goal-form";
 import { GoalPlanFields, type IncomeOption } from "./goal-plan-fields";
-import { Icon } from "./icons";
+import { GOAL_DEFAULT, Icon, PAYOFF_CODE } from "./icons";
 import { MoneyInput } from "./money-input";
 import { SubmitButton } from "./submit-button";
 
@@ -30,7 +30,7 @@ export function GoalEditor({
   const save = goal.kind === "save";
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [emoji, setEmoji] = useState(goal.emoji ?? (save ? "🎯" : "💳"));
+  const [emoji, setEmoji] = useState<string>(goal.emoji ?? (save ? GOAL_DEFAULT : PAYOFF_CODE));
   const [target, setTarget] = useState(goal.target_amount ?? 0);
   const [date, setDate] = useState(goal.target_date);
   const [state, action] = useActionState<FormState, FormData>(async (prev: FormState, form: FormData) => {

@@ -16,6 +16,7 @@ import { goalChecklist } from "@/lib/goals";
 import { SharedSummary } from "@/components/shared-summary";
 import { loadPending, pendingCount } from "@/lib/pending";
 import { TourButton } from "@/components/tour";
+import { Icon } from "@/components/icons";
 
 const LEVEL = { urgent: "Urgente", warn: "Atención", idea: "Idea" };
 // Phones swipe through the cards sideways; wider screens lay them out in two columns.
@@ -254,7 +255,7 @@ async function Dashboard({ searchParams }: Props) {
             <p className="mt-2 text-sm text-ink-3">Agrega el día de pago a tus tarjetas y créditos, o registra tus pagos fijos, para verlos aquí.</p>
           ) : upcoming.length === 0 ? (
             <p className="mt-3 flex items-center gap-2 font-semibold">
-              <span aria-hidden="true">🎉</span> Todo pagado en {monthName(month)}
+              <Icon name="done" className="size-5 text-savings" /> Todo pagado en {monthName(month)}
             </p>
           ) : (
             <ol className="mt-4 flex flex-col gap-3">

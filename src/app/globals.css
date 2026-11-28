@@ -67,6 +67,10 @@
   --cat-other: #a88274;
   --shadow: 0 18px 46px -24px rgb(110 50 20 / 0.38);
   --scrim: rgb(42 23 16 / 0.35);
+  /* The balance card: white glass with a uchuva-to-clay edge by day; a clay gradient at night. */
+  --hero-bg: linear-gradient(rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.86)) padding-box,
+    linear-gradient(135deg, rgb(255 150 70 / 0.9), rgb(255 255 255 / 0.6) 45%, rgb(200 100 60 / 0.6)) border-box;
+  --hero-line: transparent;
   --aurora:
     radial-gradient(60rem 40rem at -10% -10%, rgb(230 120 80 / 0.3), transparent 60%),
     radial-gradient(50rem 36rem at 110% 10%, rgb(255 200 90 / 0.36), transparent 60%),
@@ -130,6 +134,8 @@
     --cat-other: #8a7368;
     --shadow: 0 16px 30px -18px rgb(0 0 0 / 0.9);
     --scrim: rgb(0 0 0 / 0.55);
+    --hero-bg: linear-gradient(155deg, #3b2219 0%, #21160f 48%, #161211 100%);
+    --hero-line: rgb(255 170 110 / 0.18);
     --aurora: none;
   }
 }
@@ -186,6 +192,8 @@
   --cat-other: #8a7368;
   --shadow: 0 16px 30px -18px rgb(0 0 0 / 0.9);
   --scrim: rgb(0 0 0 / 0.55);
+  --hero-bg: linear-gradient(155deg, #3b2219 0%, #21160f 48%, #161211 100%);
+  --hero-line: rgb(255 170 110 / 0.18);
   --aurora: none;
 }
 
@@ -332,6 +340,19 @@ body::before {
     background: var(--action);
     box-shadow: 0 10px 24px -12px var(--action-glow);
     @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold text-on-action transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50;
+  }
+  /* A section's main button (+ Nuevo, + Nueva meta…): uchuva, but soft. The only filled uchuva on a
+     screen is the «+» of the tab bar (Registrar movimiento on computers). */
+  .btn-soft {
+    background: color-mix(in srgb, var(--action-solid) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--action-solid) 42%, transparent);
+    color: var(--brand);
+    @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold transition-transform active:scale-[0.97] disabled:opacity-50;
+  }
+  /* The balance card. */
+  .card-hero {
+    background: var(--hero-bg);
+    border: 1.5px solid var(--hero-line);
   }
   .btn-quiet {
     background: color-mix(in srgb, var(--surface) 55%, transparent);
@@ -1592,5 +1613,59 @@ html[data-privacy="on"]:not([data-masked]) body {
 @media (prefers-reduced-motion: reduce) {
   .tour-spot {
     transition: none;
+  }
+}
+
+/* ---- La moneda a la guaca (manual de marca · Movimiento 1): after saving a movement ---- */
+@keyframes coin-drop {
+  0% {
+    transform: translateY(-60px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  62% {
+    transform: translateY(18px);
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: translateY(30px) scale(0.5);
+    opacity: 0;
+  }
+}
+@keyframes pot-bounce {
+  0%,
+  55% {
+    transform: translateY(0) scaleY(1);
+  }
+  70% {
+    transform: translateY(4px) scaleY(0.94);
+  }
+  85% {
+    transform: translateY(-3px) scaleY(1.03);
+  }
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+}
+.coin-drop-coin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: coin-drop 900ms cubic-bezier(0.5, 0, 0.75, 0) 120ms both;
+}
+.coin-drop-pot {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pot-bounce 900ms cubic-bezier(0.3, 1.35, 0.5, 1) 120ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .coin-drop-coin {
+    animation: none;
+    opacity: 0;
+  }
+  .coin-drop-pot {
+    animation: none;
   }
 }

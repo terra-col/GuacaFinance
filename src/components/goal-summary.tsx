@@ -1,9 +1,10 @@
 import { formatCOP, formatDate } from "@/lib/finance";
 import type { GoalStatus, GoalView } from "@/lib/goals";
+import { Icon, goalIconName } from "./icons";
 import { Ring } from "./ring";
 
 export const GOAL_STATUS: Record<GoalStatus, { label: string; pill: string }> = {
-  done: { label: "¡Lograda! 🎉", pill: "pill-idea" },
+  done: { label: "¡Lograda!", pill: "pill-idea" },
   ahead: { label: "Vas adelantado", pill: "pill-idea" },
   on_track: { label: "Vas al día", pill: "pill-idea" },
   behind: { label: "Vas atrasado", pill: "pill-warn" },
@@ -34,9 +35,9 @@ export function GoalSummary({ view, large = false }: { view: GoalView; large?: b
       <div className="flex items-start gap-4">
         <Ring value={view.progress} label={`${pct}%`} sub={save ? "ahorrado" : "pagado"} gradient={save ? "brand" : "have"} />
         <div className="min-w-0 flex-1">
-          <p className={`${large ? "text-4xl" : "text-3xl"} leading-none`} aria-hidden="true">
-            {goal.emoji ?? (save ? "🎯" : "💳")}
-          </p>
+          <span className={`flex items-center justify-center rounded-2xl bg-brand/12 text-brand ${large ? "size-14" : "size-11"}`} aria-hidden="true">
+            <Icon name={goalIconName(goal.emoji, save)} className={large ? "size-8" : "size-6"} />
+          </span>
           {large ? <h1 className="display mt-1 text-3xl leading-tight">{goal.name}</h1> : <h3 className="display mt-1 text-xl leading-tight">{goal.name}</h3>}
           <p className="text-sm text-ink-3">
             {formatDate(goal.target_date)} · {daysText(view.daysLeft)}

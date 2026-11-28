@@ -10,6 +10,7 @@ import { balanceAt, formatCOP, formatDate, isDebt } from "@/lib/finance";
 import { goalSchedule, goalView, planOutlook, type GoalView } from "@/lib/goals";
 import { cadenceText, timesPerMonth } from "@/lib/recurrence";
 import type { GoalDeposit as Deposit } from "@/lib/goals";
+import { Icon } from "@/components/icons";
 
 function GoalCard({ view, deposits, today, index }: { view: GoalView; deposits: Deposit[]; today: string; index: number }) {
   const { goal } = view;
@@ -85,7 +86,7 @@ export default async function GoalsPage() {
   return (
     <>
       <SectionHead title="Metas" text="Lo que quieres lograr, con un plan para llegar a tiempo.">
-        <Modal title="Nueva meta" label={<><span aria-hidden="true" className="text-xl leading-none">+</span> Nueva meta</>} buttonClass={`btn ${HEAD_BUTTON}`}>
+        <Modal title="Nueva meta" label={<><span aria-hidden="true" className="text-xl leading-none">+</span> Nueva meta</>} buttonClass={`btn-soft ${HEAD_BUTTON}`}>
           <GoalForm debts={debts} incomes={incomeOptions} today={today} />
         </Modal>
       </SectionHead>
@@ -94,9 +95,9 @@ export default async function GoalsPage() {
 
       {views.length === 0 ? (
         <section className="card max-w-xl">
-          <p className="text-4xl" aria-hidden="true">
-            🎯
-          </p>
+          <span className="flex size-14 items-center justify-center rounded-2xl bg-brand/12 text-brand" aria-hidden="true">
+            <Icon name="target" className="size-8" />
+          </span>
           <p className="display mt-2 text-xl">Aún no tienes metas</p>
           <p className="mt-1 text-ink-2">
             Por ejemplo: «Un armario de $1.200.000 para el 30 de junio, abonando $150.000 de mi salario cada mes». Te aparece en Pagos para que no se te olvide.

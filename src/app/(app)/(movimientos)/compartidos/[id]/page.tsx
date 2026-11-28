@@ -76,7 +76,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
             </p>
           </div>
           {!dividing && (
-            <Modal label="+ Anotar" title="Anotar" buttonClass="btn h-11 rounded-2xl px-4 text-sm">
+            <Modal label="+ Anotar" title="Anotar" buttonClass="btn-soft h-11 rounded-2xl px-4 text-sm">
               <ExpenseForm {...form} accounts={payable} />
             </Modal>
           )}

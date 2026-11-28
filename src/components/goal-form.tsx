@@ -6,12 +6,10 @@ import { formatCOP } from "@/lib/finance";
 import { DateField } from "./date-field";
 import { GoalPlanFields, type IncomeOption } from "./goal-plan-fields";
 import { useCloseModal } from "./modal";
-import { Icon } from "./icons";
+import { GOAL_DEFAULT, GOAL_ICONS, Icon, PAYOFF_CODE } from "./icons";
 import { MoneyInput } from "./money-input";
 import { SubmitButton } from "./submit-button";
 import { SelectField } from "./pickers";
-
-export const GOAL_EMOJIS = ["🎯", "🛋️", "📱", "✈️", "🏍️", "🚗", "🏠", "🎓", "🎁", "💍", "🐶", "🛟"];
 
 export interface DebtOption {
   id: string;
@@ -19,22 +17,24 @@ export interface DebtOption {
   balance: number;
 }
 
-/** The icon picker of a savings goal. */
-export function EmojiPicker({ value, onChange }: { value: string; onChange: (emoji: string) => void }) {
+/** The icon picker of a savings goal: line icons; the value is the code the goal is saved with. */
+export function EmojiPicker({ value, onChange }: { value: string; onChange: (code: string) => void }) {
   return (
     <div className="field">
       Ícono
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Ícono de la meta">
-        {GOAL_EMOJIS.map((e) => (
+        {GOAL_ICONS.map((g) => (
           <button
-            key={e}
+            key={g.code}
             type="button"
             role="radio"
-            aria-checked={value === e}
-            onClick={() => onChange(e)}
-            className="flex size-10 items-center justify-center rounded-xl text-xl transition hover:bg-brand/10 aria-checked:bg-brand/20 aria-checked:ring-2 aria-checked:ring-brand"
+            aria-checked={value === g.code}
+            aria-label={g.label}
+            title={g.label}
+            onClick={() => onChange(g.code)}
+            className="flex size-11 items-center justify-center rounded-xl text-ink-2 transition hover:bg-brand/10 aria-checked:bg-brand/15 aria-checked:text-brand aria-checked:ring-2 aria-checked:ring-brand"
           >
-            {e}
+            <Icon name={g.icon} className="size-6" />
           </button>
         ))}
       </div>
@@ -47,7 +47,7 @@ export function GoalForm({ debts, incomes, today }: { debts: DebtOption[]; incom
   const [state, action] = useActionState<FormState, FormData>(saveGoal, {});
   const close = useCloseModal();
   const [kind, setKind] = useState<"save" | "payoff">("save");
-  const [emoji, setEmoji] = useState("🎯");
+  const [emoji, setEmoji] = useState<string>(GOAL_DEFAULT);
   const [debtId, setDebtId] = useState(debts[0]?.id ?? "");
   const [target, setTarget] = useState(0);
   const [date, setDate] = useState("");
@@ -60,7 +60,7 @@ export function GoalForm({ debts, incomes, today }: { debts: DebtOption[]; incom
   return (
     <form action={action} className="flex flex-col gap-5">
       <input type="hidden" name="kind" value={kind} />
-      <input type="hidden" name="emoji" value={kind === "save" ? emoji : "💳"} />
+      <input type="hidden" name="emoji" value={kind === "save" ? emoji : PAYOFF_CODE} />
       {kind === "payoff" && <input type="hidden" name="start_balance" value={debt?.balance ?? 0} />}
 
       <div className="grid grid-cols-2 gap-2">

@@ -286,7 +286,7 @@ export default async function DebtsPage({
           autoOpen={addNow}
           defaultKind="credit_card"
           label="Nuevo crédito"
-          buttonClass={`btn ${HEAD_BUTTON}`}
+          buttonClass={`btn-soft ${HEAD_BUTTON}`}
         />
       </SectionHead>
       <section className="card" aria-labelledby="debts-total">

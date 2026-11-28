@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Icon } from "./icons";
 
 const CloseContext = createContext<() => void>(() => {});
 
@@ -93,7 +94,7 @@ export function Modal({
           <div className="flex items-center justify-between gap-3">
             <h2 className="display text-2xl">{title}</h2>
             <button type="button" onClick={dismiss} className="btn-quiet size-10 p-0 text-lg" aria-label="Cerrar">
-              ✕
+              <Icon name="close" className="size-5" />
             </button>
           </div>
           <BackContext.Provider value={register}>
@@ -130,7 +131,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         <div className="flex items-center justify-between gap-3">
           <h2 className="display text-2xl">{title}</h2>
           <button type="button" onClick={dismiss} className="btn-quiet size-10 p-0 text-lg" aria-label="Cerrar">
-            ✕
+            <Icon name="close" className="size-5" />
           </button>
         </div>
         <BackContext.Provider value={register}>

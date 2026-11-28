@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { Account } from "@/lib/finance";
+import { CoinDrop } from "./coin-drop";
 import { Sheet } from "./modal";
 import { TxForm } from "./tx-form";
 
@@ -69,8 +70,9 @@ export function QuickAdd({ accounts, today }: { accounts: Pick<Account, "id" | "
       </Sheet>
 
       {toast && (
-        <p role="status" className="card rise fixed bottom-[calc(9.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 whitespace-nowrap px-5 py-3 text-sm font-semibold sm:p-4 lg:bottom-8">
-          ✓ {toast}
+        <p role="status" className="card rise fixed bottom-[calc(9.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap py-2.5 pl-3 pr-5 text-sm font-semibold sm:py-3 lg:bottom-8">
+          <CoinDrop className="size-9" />
+          {toast}
         </p>
       )}
     </>
@@ -92,7 +94,7 @@ export function QuickAddButton() {
 /** A visible «Nuevo movimiento» on the Movimientos screen, for every screen size. */
 export function NewMovementButton() {
   return (
-    <button type="button" onClick={openQuickAdd} className="btn register h-12 gap-2 rounded-2xl px-5 text-base">
+    <button type="button" onClick={openQuickAdd} className="btn-soft h-12 gap-2 rounded-2xl px-5 text-base">
       <span aria-hidden="true" className="text-xl leading-none">
         +
       </span>
