@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guaca · kit de diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="motion.css">
+<style>
+  body { margin: 0; display: grid; grid-template-columns: 1fr 1fr; }
+  .frame { position: relative; overflow: hidden; min-height: 1000px; }
+  .frame .g-tabbar-wrap { position: absolute; }
+  .stack { display: flex; flex-direction: column; gap: var(--g-space-3); padding-top: var(--g-space-2); }
+  .row { display: flex; gap: var(--g-space-1); flex-wrap: wrap; align-items: center; }
+  .item { display: flex; align-items: center; gap: var(--g-space-1h); padding: var(--g-space-1h) 0; }
+  .item + .item { border-top: 1px solid var(--g-hairline); }
+  .brand { display: flex; align-items: center; gap: 8px; font: 800 24px/1 var(--g-font-display); letter-spacing: -0.02em; }
+  .brand img { width: 34px; height: 34px; }
+  .money { font: var(--g-text-hero); letter-spacing: -0.02em; }
+</style>
+</head>
+<body>
+<template id="screen">
+  <div class="g-container stack">
+    <header class="row" style="justify-content: space-between">
+      <span class="brand"><img src="assets/guaca-simbolo.svg" alt="">guaca</span>
+      <span class="g-status is-mint">Bien</span>
+    </header>
+    <section class="g-card-hero">
+      <span class="g-detail">Tu balance hoy</span>
+      <div class="money g-num">$&nbsp;3.400.000</div>
+      <div class="row" style="margin-top: 12px"><button class="g-btn" type="button">Marcar pagado</button><button class="g-btn-soft" type="button">Poner</button><button class="g-btn-ghost" type="button">Cancelar</button></div>
+    </section>
+    <div class="g-segmented" role="tablist" aria-label="Vista" style="--n: 3; --i: 1">
+      <span class="g-segmented-thumb" aria-hidden="true"></span>
+      <button class="g-segment" role="tab" aria-selected="false">Lista</button>
+      <button class="g-segment" role="tab" aria-selected="true">Resumen</button>
+      <button class="g-segment" role="tab" aria-selected="false">Compartidos</button>
+    </div>
+    <div class="row"><button class="g-chip" aria-pressed="true">Todo</button><button class="g-chip" aria-pressed="false">Gastos</button><span class="g-status is-pitaya">Pasado</span><span class="g-status is-maiz">Vence hoy</span><span class="g-status is-arcilla">No aplica</span></div>
+    <section class="g-card">
+      <h2 class="g-section-title">Últimos movimientos</h2>
+      <div class="item"><span class="g-icon-box"><svg class="g-icon" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 8H6.2M9.5 20.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM16.5 20.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg></span><div style="flex: 1"><div style="font-weight: 600">Mercado de la semana</div><div class="g-detail">Hoy · Ahorros</div></div><strong class="g-num">−$&nbsp;182.000</strong></div>
+      <div class="item"><span class="g-icon-box"><svg class="g-icon" viewBox="0 0 24 24"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></svg></span><div style="flex: 1"><div style="font-weight: 600">Salario</div><div class="g-detail">27 nov · Ahorros</div></div><strong class="g-num" style="color: var(--g-mint-ink)">+$&nbsp;7.500.000</strong></div>
+    </section>
+    <div class="g-banner is-maiz"><svg class="g-icon" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></svg>Internet vence hoy · $&nbsp;90.000<button class="g-banner-action" type="button">Pagar</button></div>
+    <div class="g-toast"><svg class="g-icon g-anim-check" viewBox="0 0 24 24" style="width: 18px; height: 18px; color: var(--g-mint)"><path d="M5 12l5 5 9-10"/></svg>Gasto guardado<button class="g-toast-action" type="button">Deshacer</button></div>
+  </div>
+  <div class="g-tabbar-wrap">
+    <nav class="g-tabbar" aria-label="Secciones">
+      <span class="g-bubble" style="--at: 0" aria-hidden="true"></span>
+      <svg class="g-tabbar-edge" width="114" height="60" aria-hidden="true"><path d="M0 0H1.04A16 16 0 0 1 17.03 15.43A40 40 0 0 0 96.97 15.43A16 16 0 0 1 112.96 0H114" fill="none" stroke-width="2"/></svg>
+      <a class="g-tab" href="#" aria-current="page"><svg class="g-icon" viewBox="0 0 24 24"><path d="M4 13h6V4H4zm10 7h6V4h-6zM4 20h6v-4H4z"/></svg>Inicio</a>
+      <a class="g-tab" href="#"><svg class="g-icon" viewBox="0 0 24 24"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/></svg>Movim.</a>
+      <span aria-hidden="true"></span>
+      <a class="g-tab" href="#"><svg class="g-icon" viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 9h16M8 3v4m8-4v4m-7 7 2 2 4-4"/></svg>Pagos</a>
+      <a class="g-tab" href="#"><svg class="g-icon" viewBox="0 0 24 24"><path d="M3 6l6 6 4-4 8 8M21 11v5h-5"/></svg>Créditos y metas</a>
+    </nav>
+    <button class="g-plus" type="button" aria-label="Registrar movimiento"><svg class="g-icon" viewBox="0 0 24 24" style="width: 32px; height: 32px; stroke-width: 2.6"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+</template>
+<main class="g-page frame" data-theme="light"></main>
+<main class="g-page frame" data-theme="dark"></main>
+<script>
+  // Both themes side by side from one template; the segmented and tab demo respond to taps.
+  for (const frame of document.querySelectorAll(".frame")) {
+    frame.append(document.getElementById("screen").content.cloneNode(true));
+    const seg = frame.querySelector(".g-segmented");
+    seg.querySelectorAll(".g-segment").forEach((b, i) => b.addEventListener("click", () => {
+      seg.dataset.dir = i < Number(getComputedStyle(seg).getPropertyValue("--i")) ? "l" : "r";
+      seg.style.setProperty("--i", i);
+      seg.querySelectorAll(".g-segment").forEach((x, j) => x.setAttribute("aria-selected", String(i === j)));
+    }));
+    const tabs = [...frame.querySelectorAll(".g-tab")];
+    tabs.forEach((t, i) => t.addEventListener("click", (e) => {
+      e.preventDefault();
+      frame.querySelector(".g-bubble").style.setProperty("--at", i < 2 ? i : i + 1);
+      tabs.forEach((x) => x.removeAttribute("aria-current"));
+      t.setAttribute("aria-current", "page");
+    }));
+  }
+</script>
+</body>
+</html>

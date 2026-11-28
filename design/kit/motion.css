@@ -1,0 +1,117 @@
+/*
+  Guaca design kit · motion. The eight animations of the manual as one-shot classes: add the class
+  when the thing happens (or re-add it to replay), remove it on animationend if needed.
+  Everything turns off under prefers-reduced-motion.
+*/
+
+/* 1 · La moneda a la guaca: .g-anim-coin on the coin, .g-anim-pot on the pot, .g-anim-glint on the sparkle. */
+@keyframes g-coin {
+  0% { transform: translateY(-70px); opacity: 0; }
+  12% { opacity: 1; }
+  70% { transform: translateY(2px); opacity: 1; }
+  100% { transform: translateY(16px) scale(0.55); opacity: 0; }
+}
+@keyframes g-pot {
+  0%, 60% { transform: translateY(0) scaleY(1); }
+  72% { transform: translateY(4px) scaleY(0.95); }
+  86% { transform: translateY(-3px) scaleY(1.02); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+@keyframes g-glint {
+  0%, 65% { opacity: 0; transform: scale(0.4); }
+  80% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+.g-anim-coin { animation: g-coin 700ms var(--g-ease-in) both; }
+.g-anim-pot { transform-origin: 50% 100%; animation: g-pot 900ms var(--g-ease-spring) both; }
+.g-anim-glint { animation: g-glint 900ms var(--g-ease-out) both; }
+
+/* 4 · Cifras que ruedan: each digit column gets --t (its digit) and --delay (30 ms × place from the right). */
+@keyframes g-roll {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(var(--t) * -1.1em)); }
+}
+.g-roll-col {
+  display: inline-block;
+  height: 1.1em;
+  line-height: 1.1em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.g-roll-stack {
+  display: flex;
+  flex-direction: column;
+  animation: g-roll var(--g-dur-roll) var(--g-ease-out) var(--delay, 0ms) both;
+}
+
+/* 5 · El anillo se llena: on the progress circle, with --from (circumference) and --to (dashoffset at the value). */
+@keyframes g-ring {
+  from { stroke-dashoffset: var(--from); }
+  to { stroke-dashoffset: var(--to); }
+}
+.g-anim-ring { animation: g-ring var(--g-dur-ring) var(--g-ease-out) both; }
+
+/* 6 · Confirmación breve */
+@keyframes g-toast-in {
+  from { transform: translateY(90px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes g-toast-out {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(20px); opacity: 0; }
+}
+@keyframes g-check {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+.g-anim-toast-in { animation: g-toast-in var(--g-dur-base) var(--g-ease-spring) both; }
+.g-anim-toast-out { animation: g-toast-out var(--g-dur-exit) var(--g-ease-in) both; }
+.g-anim-check { stroke-dasharray: 24; animation: g-check 260ms var(--g-ease-out) 120ms both; }
+
+/* 7 · Meta cumplida: .g-anim-goal on the mark, .g-anim-halo behind it, .g-anim-spark on each sparkle (--x, --y). */
+@keyframes g-goal {
+  0% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-14px) scale(1.06); }
+  60% { transform: translateY(0) scale(0.98); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes g-halo {
+  0% { opacity: 0; transform: scale(0.6); }
+  40% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+@keyframes g-spark {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1); }
+}
+.g-anim-goal { animation: g-goal var(--g-dur-celebrate) var(--g-ease-celebrate) both; }
+.g-anim-halo { animation: g-halo var(--g-dur-celebrate) var(--g-ease-out) both; }
+.g-anim-spark { animation: g-spark 900ms var(--g-ease-out) 200ms both; }
+
+/* 8 · La hoja sube */
+@keyframes g-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes g-sheet-down {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+@keyframes g-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.g-anim-sheet-in { animation: g-sheet-up var(--g-dur-sheet) var(--g-ease-sheet) both; }
+.g-anim-sheet-out { animation: g-sheet-down var(--g-dur-base) var(--g-ease-in) both; }
+.g-anim-scrim-in { animation: g-fade-in var(--g-dur-base) var(--g-ease-out) both; }
+
+/* 2 · La burbuja and 3 · La píldora are transitions in components.css (.g-bubble, .g-segmented-thumb). */
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="g-anim-"],
+  .g-roll-stack {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}

@@ -1,0 +1,260 @@
+/*
+  Guaca design kit · tokens (Barro y uchuva).
+  Every value the brand manual names, as CSS custom properties prefixed --g- so the kit can sit next
+  to the current theme while screens move over. Day is the default; night follows the system unless
+  data-theme says otherwise, on <html> (the app) or on any element (previews, emails, embeds).
+*/
+
+/* ---- Constant: brand, spacing, shape, type, motion ---- */
+:root {
+  /* Brand (never used for buttons) */
+  --g-barro: #a3401c;
+  --g-barro-light: #e8875a;
+  --g-barro-deep: #4a2a1d;
+  --g-oro: #ffc23a;
+  --g-oro-gradient: linear-gradient(135deg, #fff0b0, #ffc23a 50%, #e08600);
+  --g-tumbaga-gradient: linear-gradient(135deg, #fff3c4, #ffc63f 45%, #c47400);
+  --g-plus-gradient: linear-gradient(135deg, #ffd98a 0%, #ffab45 55%, #f07a22 100%);
+
+  /* 8-point spacing (4 and 12 are half steps for fine adjustments) */
+  --g-space-half: 4px;
+  --g-space-1: 8px;
+  --g-space-1h: 12px;
+  --g-space-2: 16px;
+  --g-space-3: 24px;
+  --g-space-4: 32px;
+  --g-space-5: 40px;
+  --g-space-6: 48px;
+  --g-space-8: 64px;
+
+  /* Layout */
+  --g-content-max: 1024px;
+  --g-margin-phone: 16px;
+  --g-margin-wide: 24px;
+  --g-gutter-phone: 16px;
+  --g-gutter-wide: 24px;
+  --g-bar-clearance: 120px;
+  --g-touch: 44px;
+  --g-control-h: 48px;
+
+  /* Corners */
+  --g-radius-s: 8px;
+  --g-radius-m: 16px;
+  --g-radius-l: 24px;
+  --g-radius-xl: 28px;
+  --g-radius-pill: 9999px;
+
+  /* Type */
+  --g-font-display: "Outfit", "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+  --g-font-text: "Plus Jakarta Sans", "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --g-text-hero: 700 46px/1.1 var(--g-font-display);
+  --g-text-h1: 700 30px/1.2 var(--g-font-display);
+  --g-text-h2: 700 20px/1.3 var(--g-font-display);
+  --g-text-row-number: 700 16px/1.3 var(--g-font-text);
+  --g-text-body: 500 15px/1.45 var(--g-font-text);
+  --g-text-detail: 500 13px/1.4 var(--g-font-text);
+  --g-text-button: 700 15px/1 var(--g-font-text);
+  --g-text-tab: 600 11px/1.2 var(--g-font-text);
+
+  /* Motion */
+  --g-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --g-ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --g-ease-bubble: cubic-bezier(0.34, 1.3, 0.5, 1);
+  --g-ease-sheet: cubic-bezier(0.3, 1.2, 0.5, 1);
+  --g-ease-celebrate: cubic-bezier(0.3, 1.4, 0.5, 1);
+  --g-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --g-dur-micro: 120ms;
+  --g-dur-base: 220ms;
+  --g-dur-sheet: 320ms;
+  --g-dur-emphasis: 440ms;
+  --g-dur-roll: 600ms;
+  --g-dur-ring: 800ms;
+  --g-dur-celebrate: 1200ms;
+  --g-dur-exit: 180ms;
+}
+
+/* ---- Day (crema) ---- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --g-page: #fbf5ef;
+  --g-page-lights:
+    radial-gradient(circle at 0% 0%, rgb(230 120 80 / 0.32), transparent 45%),
+    radial-gradient(circle at 100% 22%, rgb(255 200 90 / 0.4), transparent 40%),
+    radial-gradient(circle at 20% 62%, rgb(45 200 180 / 0.1), transparent 42%),
+    radial-gradient(circle at 100% 100%, rgb(45 200 180 / 0.18), transparent 50%);
+  --g-card: rgb(255 255 255 / 0.62);
+  --g-card-solid: #ffffff;
+  --g-card-line: rgb(255 255 255 / 0.95);
+  --g-hero: linear-gradient(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.9)) padding-box,
+    linear-gradient(135deg, rgb(255 150 70 / 0.9), rgb(255 255 255 / 0.6) 45%, rgb(200 100 60 / 0.6)) border-box;
+  --g-hero-line: transparent;
+  --g-sheet: #fdf9f5;
+  --g-scrim: rgb(42 23 16 / 0.28);
+
+  --g-ink: #2a1710;
+  --g-ink-2: #55392d;
+  --g-ink-3: #75584b;
+
+  --g-action: linear-gradient(135deg, #ffb23e, #f06a1f);
+  --g-action-solid: #f06a1f;
+  --g-on-action: #2a1100;
+  --g-action-ink: #9a4300;
+  --g-action-soft: rgb(240 106 31 / 0.14);
+  --g-action-line: rgb(240 106 31 / 0.4);
+
+  --g-mint: #0e9f8c;
+  --g-mint-ink: #0b7a6c;
+  --g-mint-soft: rgb(14 159 140 / 0.14);
+  --g-pitaya: #e23a5c;
+  --g-pitaya-ink: #c21e45;
+  --g-pitaya-soft: rgb(226 58 92 / 0.1);
+  --g-maiz: #ffd23f;
+  --g-maiz-ink: #8a5a00;
+  --g-maiz-soft: rgb(255 190 40 / 0.2);
+  --g-arcilla: #a88274;
+  --g-arcilla-ink: #75584b;
+  --g-arcilla-soft: rgb(168 130 116 / 0.16);
+
+  --g-chip: rgb(120 60 30 / 0.07);
+  --g-track: rgb(120 60 30 / 0.1);
+  --g-seg-track: rgb(150 80 40 / 0.1);
+  --g-seg-edge: rgb(150 80 40 / 0.1);
+  --g-hairline: rgb(120 60 30 / 0.1);
+
+  --g-shadow-1: inset 0 1px 0 #ffffff, 0 6px 20px rgb(30 40 60 / 0.06);
+  --g-shadow-2: 0 14px 36px rgb(80 40 20 / 0.14);
+  --g-shadow-3: 0 18px 40px -16px rgb(90 40 15 / 0.28);
+  --g-glow: 0 10px 24px rgb(240 106 31 / 0.35);
+  --g-seg-glow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 22px -12px #f06a1f;
+
+  /* Tab bar glass */
+  --g-bar-fill: linear-gradient(160deg, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.3));
+  --g-bar-tint: rgb(255 236 222 / 0.45);
+  --g-bar-edge: rgb(255 255 255 / 0.95);
+  --g-bar-rim: rgb(90 40 15 / 0.14);
+  --g-bar-shade: rgb(140 70 30 / 0.16);
+  --g-liq-hi: rgb(255 255 255 / 0.95);
+  --g-liq-drop: rgb(90 40 15 / 0.28);
+  --g-bubble-a: rgb(255 255 255 / 0.98);
+  --g-bubble-b: rgb(255 255 255 / 0.6);
+  --g-bubble-ring: rgb(240 106 31 / 0.12);
+  --g-tab-ink: #55392d;
+  --g-tab-on: #b14d0c;
+}
+
+/* ---- Night (casi negro, plano) ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --g-page: #0c0a09;
+    --g-page-lights: none;
+    --g-card: #161211;
+    --g-card-solid: #161211;
+    --g-card-line: rgb(255 255 255 / 0.07);
+    --g-hero: linear-gradient(155deg, #3b2219 0%, #21160f 48%, #161211 100%);
+    --g-hero-line: rgb(255 170 110 / 0.18);
+    --g-sheet: #120f0e;
+    --g-scrim: rgb(0 0 0 / 0.5);
+    --g-ink: #f6efea;
+    --g-ink-2: #cdbfb7;
+    --g-ink-3: #9b8c84;
+    --g-action: #ff9a3d;
+    --g-action-solid: #ff9a3d;
+    --g-on-action: #2a1100;
+    --g-action-ink: #ffb36b;
+    --g-action-soft: rgb(255 154 61 / 0.12);
+    --g-action-line: rgb(255 154 61 / 0.45);
+    --g-mint: #2dd4bf;
+    --g-mint-ink: #3ddcc8;
+    --g-mint-soft: rgb(45 212 191 / 0.12);
+    --g-pitaya: #ff5c7c;
+    --g-pitaya-ink: #ff7a92;
+    --g-pitaya-soft: rgb(255 92 124 / 0.12);
+    --g-maiz: #ffd23f;
+    --g-maiz-ink: #ffd66b;
+    --g-maiz-soft: rgb(255 210 63 / 0.12);
+    --g-arcilla: #b8968a;
+    --g-arcilla-ink: #cdbfb7;
+    --g-arcilla-soft: rgb(184 150 138 / 0.16);
+    --g-chip: rgb(255 255 255 / 0.06);
+    --g-track: rgb(255 255 255 / 0.08);
+    --g-seg-track: rgb(255 255 255 / 0.07);
+    --g-seg-edge: transparent;
+    --g-hairline: rgb(255 255 255 / 0.07);
+    --g-shadow-1: none;
+    --g-shadow-2: 0 16px 30px -18px rgb(0 0 0 / 0.9);
+    --g-shadow-3: 0 18px 40px -16px rgb(0 0 0 / 0.55);
+    --g-glow: 0 0 0 0 transparent;
+    --g-seg-glow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 22px -12px #ff9a3d;
+    --g-bar-fill: linear-gradient(160deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02));
+    --g-bar-tint: rgb(30 22 18 / 0.72);
+    --g-bar-edge: rgb(255 255 255 / 0.2);
+    --g-bar-rim: rgb(0 0 0 / 0.55);
+    --g-bar-shade: rgb(0 0 0 / 0.38);
+    --g-liq-hi: rgb(255 255 255 / 0.2);
+    --g-liq-drop: rgb(0 0 0 / 0.55);
+    --g-bubble-a: rgb(255 180 110 / 0.24);
+    --g-bubble-b: rgb(255 180 110 / 0.07);
+    --g-bubble-ring: rgb(255 160 90 / 0.16);
+    --g-tab-ink: #efe4dd;
+    --g-tab-on: #ffb36b;
+  }
+}
+
+/* Same night values when the person (or a preview) picks it. Keep in sync with the block above. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --g-page: #0c0a09;
+  --g-page-lights: none;
+  --g-card: #161211;
+  --g-card-solid: #161211;
+  --g-card-line: rgb(255 255 255 / 0.07);
+  --g-hero: linear-gradient(155deg, #3b2219 0%, #21160f 48%, #161211 100%);
+  --g-hero-line: rgb(255 170 110 / 0.18);
+  --g-sheet: #120f0e;
+  --g-scrim: rgb(0 0 0 / 0.5);
+  --g-ink: #f6efea;
+  --g-ink-2: #cdbfb7;
+  --g-ink-3: #9b8c84;
+  --g-action: #ff9a3d;
+  --g-action-solid: #ff9a3d;
+  --g-on-action: #2a1100;
+  --g-action-ink: #ffb36b;
+  --g-action-soft: rgb(255 154 61 / 0.12);
+  --g-action-line: rgb(255 154 61 / 0.45);
+  --g-mint: #2dd4bf;
+  --g-mint-ink: #3ddcc8;
+  --g-mint-soft: rgb(45 212 191 / 0.12);
+  --g-pitaya: #ff5c7c;
+  --g-pitaya-ink: #ff7a92;
+  --g-pitaya-soft: rgb(255 92 124 / 0.12);
+  --g-maiz: #ffd23f;
+  --g-maiz-ink: #ffd66b;
+  --g-maiz-soft: rgb(255 210 63 / 0.12);
+  --g-arcilla: #b8968a;
+  --g-arcilla-ink: #cdbfb7;
+  --g-arcilla-soft: rgb(184 150 138 / 0.16);
+  --g-chip: rgb(255 255 255 / 0.06);
+  --g-track: rgb(255 255 255 / 0.08);
+  --g-seg-track: rgb(255 255 255 / 0.07);
+  --g-seg-edge: transparent;
+  --g-hairline: rgb(255 255 255 / 0.07);
+  --g-shadow-1: none;
+  --g-shadow-2: 0 16px 30px -18px rgb(0 0 0 / 0.9);
+  --g-shadow-3: 0 18px 40px -16px rgb(0 0 0 / 0.55);
+  --g-glow: 0 0 0 0 transparent;
+  --g-seg-glow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 22px -12px #ff9a3d;
+  --g-bar-fill: linear-gradient(160deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02));
+  --g-bar-tint: rgb(30 22 18 / 0.72);
+  --g-bar-edge: rgb(255 255 255 / 0.2);
+  --g-bar-rim: rgb(0 0 0 / 0.55);
+  --g-bar-shade: rgb(0 0 0 / 0.38);
+  --g-liq-hi: rgb(255 255 255 / 0.2);
+  --g-liq-drop: rgb(0 0 0 / 0.55);
+  --g-bubble-a: rgb(255 180 110 / 0.24);
+  --g-bubble-b: rgb(255 180 110 / 0.07);
+  --g-bubble-ring: rgb(255 160 90 / 0.16);
+  --g-tab-ink: #efe4dd;
+  --g-tab-on: #ffb36b;
+}

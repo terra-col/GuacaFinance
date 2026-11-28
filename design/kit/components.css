@@ -1,0 +1,457 @@
+/*
+  Guaca design kit · components. Plain CSS on top of tokens.css; every class starts with g-.
+  Works with Tailwind (put it after @import "tailwindcss") or alone.
+*/
+
+.g-page {
+  min-height: 100dvh;
+  background: var(--g-page-lights), var(--g-page);
+  color: var(--g-ink);
+  font: var(--g-text-body);
+}
+.g-container {
+  width: 100%;
+  max-width: var(--g-content-max);
+  margin-inline: auto;
+  padding-inline: var(--g-margin-phone);
+  padding-bottom: var(--g-bar-clearance);
+  box-sizing: border-box;
+}
+@media (min-width: 600px) {
+  .g-container {
+    padding-inline: var(--g-margin-wide);
+  }
+}
+@media (min-width: 1024px) {
+  .g-container {
+    padding-bottom: var(--g-space-8);
+  }
+}
+/* 4 / 8 / 12 columns */
+.g-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--g-gutter-phone);
+}
+@media (min-width: 600px) {
+  .g-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .g-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--g-gutter-wide);
+  }
+}
+
+.g-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.g-title {
+  font: var(--g-text-h1);
+  margin: 0;
+}
+.g-section-title {
+  font: var(--g-text-h2);
+  margin: 0;
+}
+.g-detail {
+  font: var(--g-text-detail);
+  color: var(--g-ink-3);
+}
+
+/* ---- Cards (shadow levels 1 and 2) ---- */
+.g-card {
+  background: var(--g-card);
+  border: 1px solid var(--g-card-line);
+  border-radius: var(--g-radius-l);
+  box-shadow: var(--g-shadow-1);
+  padding: var(--g-space-2);
+}
+@media (min-width: 1024px) {
+  .g-card {
+    padding: var(--g-space-3);
+  }
+}
+.g-card-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--g-hero);
+  border: 1.5px solid var(--g-hero-line);
+  border-radius: 26px;
+  box-shadow: var(--g-shadow-2);
+  padding: var(--g-space-3);
+}
+
+/* ---- Buttons: one filled uchuva per screen ---- */
+.g-btn,
+.g-btn-soft,
+.g-btn-ghost,
+.g-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g-space-1);
+  min-height: var(--g-control-h);
+  padding: 0 20px;
+  border-radius: var(--g-radius-m);
+  border: 0;
+  font: var(--g-text-button);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform var(--g-dur-micro) var(--g-ease-out),
+    box-shadow var(--g-dur-micro) var(--g-ease-out);
+}
+.g-btn {
+  background: var(--g-action);
+  color: var(--g-on-action);
+  box-shadow: var(--g-glow), inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+.g-btn-soft {
+  background: var(--g-action-soft);
+  color: var(--g-action-ink);
+  border: 1px solid var(--g-action-line);
+}
+.g-btn-ghost {
+  background: transparent;
+  color: var(--g-ink-2);
+}
+.g-btn-danger {
+  background: var(--g-pitaya);
+  color: #2a0a10;
+}
+:is(.g-btn, .g-btn-soft, .g-btn-ghost, .g-btn-danger):active {
+  transform: scale(0.97);
+}
+:is(.g-btn, .g-btn-soft, .g-btn-ghost, .g-btn-danger):focus-visible,
+:is(.g-chip, .g-segment, .g-tab, .g-plus):focus-visible {
+  outline: 2px solid var(--g-action-solid);
+  outline-offset: 2px;
+}
+
+/* ---- Chips (filters) and status pills ---- */
+.g-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--g-radius-pill);
+  border: 0;
+  background: var(--g-chip);
+  color: var(--g-ink-2);
+  font: 600 14px/1 var(--g-font-text);
+  cursor: pointer;
+}
+.g-chip[aria-pressed="true"],
+.g-chip[aria-current] {
+  background: var(--g-action-soft);
+  color: var(--g-action-ink);
+  font-weight: 700;
+}
+.g-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--g-radius-pill);
+  font: 700 13px/1.2 var(--g-font-text);
+}
+.g-status.is-mint {
+  background: var(--g-mint-soft);
+  color: var(--g-mint-ink);
+}
+.g-status.is-pitaya {
+  background: var(--g-pitaya-soft);
+  color: var(--g-pitaya-ink);
+}
+.g-status.is-maiz {
+  background: var(--g-maiz-soft);
+  color: var(--g-maiz-ink);
+}
+.g-status.is-arcilla {
+  background: var(--g-arcilla-soft);
+  color: var(--g-arcilla-ink);
+}
+
+/* ---- Icon box for list rows (line icon inside, never emoji) ---- */
+.g-icon-box {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: var(--g-chip);
+  color: var(--g-ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.g-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.g-icon-box .g-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---- Segmented control (the pill): set --n (options) and --i (chosen) on .g-segmented ---- */
+.g-segmented {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 4px;
+  border-radius: var(--g-radius-pill);
+  background: var(--g-seg-track);
+  box-shadow: inset 0 0 0 1px var(--g-seg-edge);
+}
+.g-segmented-thumb {
+  --step: calc((100% - 8px) / var(--n));
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: calc(4px + var(--i) * var(--step));
+  right: calc(4px + (var(--n) - 1 - var(--i)) * var(--step));
+  border-radius: var(--g-radius-pill);
+  background: var(--g-action);
+  box-shadow: var(--g-seg-glow);
+  /* The leading edge goes first, the trailing one follows: it stretches, then settles. */
+  transition:
+    left 460ms var(--g-ease-spring) 110ms,
+    right 380ms var(--g-ease-spring);
+}
+.g-segmented[data-dir="l"] .g-segmented-thumb {
+  transition:
+    left 380ms var(--g-ease-spring),
+    right 460ms var(--g-ease-spring) 110ms;
+}
+.g-segment {
+  position: relative;
+  z-index: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--g-radius-pill);
+  background: transparent;
+  color: var(--g-ink-2);
+  font: 600 14px/1 var(--g-font-text);
+  cursor: pointer;
+  transition: color var(--g-dur-base) var(--g-ease-out);
+}
+.g-segment[aria-selected="true"],
+.g-segment[aria-current] {
+  color: var(--g-on-action);
+  font-weight: 700;
+}
+
+/* ---- Phone tab bar: glass, a bubble behind the open tab, «+» in a notch ---- */
+.g-tabbar-wrap {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 30;
+}
+.g-tabbar {
+  --notch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='114' height='200'%3E%3Cpath d='M0 0H1.04A16 16 0 0 1 17.03 15.43A40 40 0 0 0 96.97 15.43A16 16 0 0 1 112.96 0H114V200H0Z'/%3E%3C/svg%3E");
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 92px minmax(0, 1fr) minmax(0, 1fr);
+  padding: 6px;
+  border-radius: var(--g-radius-xl);
+  border: 1px solid var(--g-bar-edge);
+  background: var(--g-bar-fill), var(--g-bar-tint);
+  box-shadow:
+    inset 0 1.5px 0.5px var(--g-liq-hi),
+    inset 0 -12px 20px -14px var(--g-bar-shade),
+    0 0 0 0.5px var(--g-bar-rim),
+    0 18px 40px -16px var(--g-liq-drop);
+  -webkit-backdrop-filter: blur(24px) saturate(2.2) brightness(1.05);
+  backdrop-filter: blur(24px) saturate(2.2) brightness(1.05);
+  -webkit-mask:
+    linear-gradient(#000 0 0) left top / calc(50% - 56px) 100% no-repeat,
+    var(--notch) 50% 0 / 114px 200px no-repeat,
+    linear-gradient(#000 0 0) right top / calc(50% - 56px) 100% no-repeat;
+  mask:
+    linear-gradient(#000 0 0) left top / calc(50% - 56px) 100% no-repeat,
+    var(--notch) 50% 0 / 114px 200px no-repeat,
+    linear-gradient(#000 0 0) right top / calc(50% - 56px) 100% no-repeat;
+}
+.g-tabbar-edge {
+  position: absolute;
+  left: calc(50% - 57px);
+  top: -1px;
+  overflow: visible;
+  pointer-events: none;
+  stroke: var(--g-bar-edge);
+}
+/* Set --at (0, 1, 3 or 4: the column of the open tab) on .g-bubble. */
+.g-bubble {
+  --side: calc((100% - 104px) / 4);
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: var(--side);
+  left: calc(var(--side) * min(var(--at), 2) + var(--side) * max(var(--at) - 3, 0) + 6px + 92px * clamp(0, var(--at) - 2, 1));
+  border-radius: 22px;
+  background: linear-gradient(160deg, var(--g-bubble-a), var(--g-bubble-b));
+  box-shadow:
+    inset 0 1px 0.5px var(--g-liq-hi),
+    inset 0 -6px 12px -8px var(--g-bar-shade),
+    0 0 0 1px var(--g-bubble-ring),
+    0 6px 16px -8px var(--g-liq-drop);
+  transition:
+    left 450ms var(--g-ease-bubble),
+    transform 500ms var(--g-ease-bubble);
+}
+.g-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  color: var(--g-tab-ink);
+  text-decoration: none;
+  font: var(--g-text-tab);
+  text-align: center;
+}
+.g-tab[aria-current] {
+  color: var(--g-tab-on);
+}
+.g-tab .g-icon {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.7;
+}
+.g-tab[aria-current] .g-icon {
+  stroke-width: 2.1;
+}
+.g-plus {
+  position: absolute;
+  left: 50%;
+  top: -20px;
+  width: 68px;
+  height: 68px;
+  margin-left: -34px;
+  border-radius: 50%;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2a1100;
+  background: var(--g-plus-gradient);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -3px 8px rgb(150 60 0 / 0.18),
+    0 3px 8px -3px rgb(190 90 0 / 0.55);
+  cursor: pointer;
+}
+
+/* ---- Feedback: toast, banners, sheet ---- */
+.g-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--g-radius-m);
+  background: #2a211d;
+  color: #f6efea;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: var(--g-shadow-3);
+  font: 600 14px/1.3 var(--g-font-text);
+}
+.g-toast-action {
+  margin-left: auto;
+  font-weight: 700;
+  color: #ffb36b;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.g-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--g-radius-m);
+  font: 500 14px/1.4 var(--g-font-text);
+  color: var(--g-ink);
+}
+.g-banner.is-mint {
+  background: var(--g-mint-soft);
+  --tone: var(--g-mint-ink);
+}
+.g-banner.is-action {
+  background: var(--g-action-soft);
+  --tone: var(--g-action-ink);
+}
+.g-banner.is-maiz {
+  background: var(--g-maiz-soft);
+  --tone: var(--g-maiz-ink);
+}
+.g-banner.is-pitaya {
+  background: var(--g-pitaya-soft);
+  --tone: var(--g-pitaya-ink);
+}
+.g-banner .g-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--tone);
+}
+.g-banner-action {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--tone);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.g-scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--g-scrim);
+}
+.g-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 92dvh;
+  overflow: auto;
+  border-radius: var(--g-radius-xl) var(--g-radius-xl) 0 0;
+  border-top: 1px solid var(--g-card-line);
+  background: var(--g-sheet);
+  box-shadow: var(--g-shadow-3);
+  padding: var(--g-space-1h) var(--g-space-3) calc(var(--g-space-3) + env(safe-area-inset-bottom));
+}
+.g-sheet::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 5px;
+  margin: 0 auto var(--g-space-2);
+  border-radius: 3px;
+  background: var(--g-track);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-segmented-thumb,
+  .g-bubble,
+  .g-segment,
+  :is(.g-btn, .g-btn-soft, .g-btn-ghost, .g-btn-danger) {
+    transition: none;
+  }
+}
