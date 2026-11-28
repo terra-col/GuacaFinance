@@ -104,7 +104,7 @@ export function PaymentsCalendar({
                 onClick={() => setSelected(date)}
                 className={`relative flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border text-sm transition-[background,border-color,transform] duration-150 active:scale-90 sm:aspect-auto sm:h-20 sm:gap-1.5 ${
                   isSelected
-                    ? "border-transparent bg-brand text-white shadow-[0_8px_20px_-10px_var(--brand)]"
+                    ? "border-transparent bg-brand text-on-brand shadow-[0_8px_20px_-10px_var(--brand)]"
                     : `border-line hover:border-brand/60 ${entries.length ? "bg-surface/70 font-semibold" : "text-ink-3"}`
                 } ${isToday && !isSelected ? "border-brand ring-1 ring-brand ring-inset" : ""}`}
               >

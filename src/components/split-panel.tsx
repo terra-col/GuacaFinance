@@ -345,7 +345,7 @@ function Options({
             aria-label={m.title}
             title={m.title}
             data-mode={m.mode}
-            className={`flex h-12 items-center justify-center rounded-xl border text-lg font-bold transition-colors ${mode === m.mode ? "border-transparent bg-[linear-gradient(135deg,#6d4aff,#9a34e6)] text-white" : "border-line-strong text-ink-2 hover:text-ink"}`}
+            className={`flex h-12 items-center justify-center rounded-xl border text-lg font-bold transition-colors ${mode === m.mode ? "border-transparent bg-(image:--action) text-on-action" : "border-line-strong text-ink-2 hover:text-ink"}`}
             onClick={() => onChange({ ...draft, mode: m.mode })}
           >
             {SYMBOL[m.mode]}
@@ -366,7 +366,7 @@ function Options({
             </>
           );
           const check = (
-            <span aria-hidden="true" className={`flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${on ? "border-brand bg-brand text-white" : "border-line-strong"}`}>
+            <span aria-hidden="true" className={`flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${on ? "border-brand bg-brand text-on-brand" : "border-line-strong"}`}>
               {on ? "✓" : ""}
             </span>
           );
@@ -474,7 +474,7 @@ function Options({
           {mode === "equal" && (
             <button type="button" className="btn-quiet h-11" aria-pressed={everyone} onClick={() => onChange({ ...draft, included: everyone ? [] : members.map((m) => m.id) })}>
               Todos
-              <span aria-hidden="true" className={`ml-2 flex size-5 items-center justify-center rounded-full border text-[10px] font-bold ${everyone ? "border-brand bg-brand text-white" : "border-line-strong"}`}>
+              <span aria-hidden="true" className={`ml-2 flex size-5 items-center justify-center rounded-full border text-[10px] font-bold ${everyone ? "border-brand bg-brand text-on-brand" : "border-line-strong"}`}>
                 {everyone ? "✓" : ""}
               </span>
             </button>

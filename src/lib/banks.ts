@@ -81,7 +81,7 @@ export function bankAppStoreId(key: string): string | null {
 }
 
 /** Colours offered in the picker when there is no bank colour, and used as defaults. */
-export const CARD_COLORS = ["#6D4AFF", "#0F9488", "#E5533D", "#2563EB", "#DB2777", "#D97706", "#16A34A", "#334155"];
+export const CARD_COLORS = ["#8A3324", "#0F9488", "#E5533D", "#2563EB", "#DB2777", "#D97706", "#16A34A", "#334155"];
 
 export function bankColor(institution: string | null | undefined): string | null {
   return findBank(institution)?.color ?? null;

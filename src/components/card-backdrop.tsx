@@ -4,11 +4,11 @@
  * the chip). Pure decoration: no real data, hidden from screen readers.
  */
 const CARDS = [
-  { color: "#6D4AFF", className: "-left-40 top-[2%] w-60 -rotate-[14deg] sm:left-[4%] sm:top-[4%] sm:w-80", chip: true, delay: "0s" },
-  { color: "#0F9488", className: "-right-40 top-[24%] w-56 rotate-[11deg] sm:right-[5%] sm:top-[16%] sm:w-72", chip: false, delay: "-3s" },
-  { color: "#E5533D", className: "-left-40 bottom-[20%] w-56 rotate-[8deg] sm:left-[10%] sm:bottom-[10%] sm:w-64", chip: false, delay: "-6s" },
-  { color: "#2563EB", className: "-right-36 -bottom-16 w-64 -rotate-[9deg] sm:right-[12%] sm:bottom-[4%] sm:w-80", chip: true, delay: "-2s" },
-  { color: "#DB2777", className: "hidden sm:block left-[30%] -top-16 w-56 rotate-[4deg]", chip: false, delay: "-4.5s" },
+  { color: "#8A3324", className: "-left-40 top-[2%] w-60 -rotate-[14deg] sm:left-[4%] sm:top-[4%] sm:w-80", chip: true, delay: "0s" },
+  { color: "#2F6F6A", className: "-right-40 top-[24%] w-56 rotate-[11deg] sm:right-[5%] sm:top-[16%] sm:w-72", chip: false, delay: "-3s" },
+  { color: "#7A5A2F", className: "-left-40 bottom-[20%] w-56 rotate-[8deg] sm:left-[10%] sm:bottom-[10%] sm:w-64", chip: false, delay: "-6s" },
+  { color: "#1F4E79", className: "-right-36 -bottom-16 w-64 -rotate-[9deg] sm:right-[12%] sm:bottom-[4%] sm:w-80", chip: true, delay: "-2s" },
+  { color: "#9E2B45", className: "hidden sm:block left-[30%] -top-16 w-56 rotate-[4deg]", chip: false, delay: "-4.5s" },
 ];
 
 export function CardBackdrop() {
@@ -19,7 +19,7 @@ export function CardBackdrop() {
       {CARDS.map((card) => (
         <span key={card.color} className={`absolute ${card.className}`}>
           <span
-            className="float-card relative isolate block aspect-[1.586] overflow-hidden rounded-3xl shadow-[0_24px_50px_-20px_rgba(30,20,90,0.6)]"
+            className="float-card relative isolate block aspect-[1.586] overflow-hidden rounded-3xl shadow-[0_24px_50px_-20px_rgba(40,15,5,0.6)]"
             style={{ background: `linear-gradient(135deg, ${card.color} 0%, color-mix(in oklab, ${card.color} 70%, black) 100%)`, animationDelay: card.delay }}
           >
             <span className="absolute -right-16 -top-20 size-56 rounded-full border-[28px] border-white opacity-15" />

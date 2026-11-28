@@ -79,7 +79,7 @@ export function MonthField({ name, defaultValue = "", min, max, required }: { na
                     aria-label={label(month)}
                     className={`flex h-10 items-center justify-center rounded-xl text-sm capitalize transition-colors disabled:pointer-events-none disabled:opacity-30 ${
                       month === value
-                        ? "bg-brand font-semibold text-white"
+                        ? "bg-brand font-semibold text-on-brand"
                         : month === current
                           ? "font-semibold text-brand ring-1 ring-brand ring-inset hover:bg-brand/10"
                           : "hover:bg-brand/10"

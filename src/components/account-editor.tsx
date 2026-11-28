@@ -405,7 +405,7 @@ export function AccountHero({
           </button>
         )}
         {dragging && (
-          <p className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-3xl bg-brand/70 text-sm font-semibold text-white">
+          <p className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-3xl bg-brand/70 text-sm font-semibold text-on-brand">
             Suelta la imagen aquí
           </p>
         )}

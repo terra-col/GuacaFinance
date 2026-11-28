@@ -1,51 +1,60 @@
 @import "tailwindcss";
 
 /*
-  Guaca. Bright and modular: frosted-glass tiles floating over a soft aurora,
-  one violet for actions, and two data colours that never change meaning,
-  teal for what you have and coral for what you owe. The teal/coral pair was
-  checked for colour-blind separation on both surfaces.
+  Guaca · Barro y uchuva (manual de marca v1; source of truth in design/kit/tokens.css).
+  Day: cream with soft clay, gold and mint lights and light glass tiles. Night: an almost black,
+  flat page; only the balance and account cards keep a gradient. Uchuva is the action, mint what
+  you have, pitaya what you owe, maize what needs attention. The variable names are the ones the
+  app already used, so every screen moves over at once.
 */
 :root {
   color-scheme: light;
-  --bg: #f4f2ff;
+  --bg: #fbf5ef;
   --surface: #ffffff;
-  /* Track of the segmented control: a lilac grey of the brand's family (a neutral grey reads green over the aurora). */
-  --segmented-track: #e7e3f6;
-  --segmented-edge: #d9d3ef;
+  /* Track of the segmented control: a warm clay grey. */
+  --segmented-track: #efe4da;
+  --segmented-edge: #e4d5c8;
   --glass: rgb(255 255 255 / 0.62);
-  --glass-line: rgb(255 255 255 / 0.85);
-  --line: #e2def5;
+  --glass-line: rgb(255 255 255 / 0.95);
+  --line: #ebdfd5;
   /* Edges that must read as a shape (unselected chips, options): stronger than --line. */
-  --line-strong: #c9c1ea;
-  --ink: #1b1740;
-  --ink-2: #47436b;
-  --ink-3: #68648c;
-  --brand: #6d4aff;
-  --brand-2: #c04dff;
-  --savings: #12b3a6;
-  --savings-2: #38c8f0;
-  --debt: #ff6b4a;
-  --debt-2: #ffae52;
-  --warn: #e8930c;
+  --line-strong: #d3bfb1;
+  --ink: #2a1710;
+  --ink-2: #55392d;
+  --ink-3: #75584b;
+  /* Uchuva. --brand is the dark step so it also works as text and borders (over 4.5:1 on cream);
+     --action is the fill of buttons and chosen options, with --on-action on top. */
+  --brand: #b14d0c;
+  --brand-2: #f08a2a;
+  --on-brand: #ffffff;
+  --action: linear-gradient(135deg, #ffb23e, #f06a1f);
+  --action-solid: #f06a1f;
+  --on-action: #2a1100;
+  --action-glow: rgb(240 106 31 / 0.35);
+  --plus: linear-gradient(135deg, #ffd98a 0%, #ffab45 55%, #f07a22 100%);
+  --savings: #0e9f8c;
+  --savings-2: #4fd8c4;
+  --debt: #e23a5c;
+  --debt-2: #ff7a96;
+  --warn: #c98300;
   --liquid-a: rgb(255 255 255 / 0.5);
   --liquid-b: rgb(255 255 255 / 0.14);
   --liquid-edge: rgb(255 255 255 / 0.7);
   --liquid-hi: rgb(255 255 255 / 0.95);
   --liquid-glow: rgb(255 255 255 / 0.55);
-  --liquid-drop: rgb(40 30 110 / 0.28);
+  --liquid-drop: rgb(90 40 15 / 0.28);
   /* Phone tab bar: glass that shows itself on a light page (bright edge, a hairline outside,
      a soft shade at the bottom for volume) and labels with real contrast. */
   --bar-fill: linear-gradient(160deg, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.3));
-  --bar-tint: rgb(236 232 255 / 0.4);
+  --bar-tint: rgb(255 236 222 / 0.45);
   --bar-edge: rgb(255 255 255 / 0.95);
-  --bar-rim: rgb(40 30 110 / 0.14);
-  --bar-shade: rgb(60 40 140 / 0.16);
+  --bar-rim: rgb(90 40 15 / 0.14);
+  --bar-shade: rgb(140 70 30 / 0.16);
   --bubble-a: rgb(255 255 255 / 0.98);
   --bubble-b: rgb(255 255 255 / 0.6);
-  --bubble-ring: rgb(109 74 255 / 0.09);
-  --tab-ink: #34305e;
-  --tab-on: #5a37f2;
+  --bubble-ring: rgb(240 106 31 / 0.12);
+  --tab-ink: #55392d;
+  --tab-on: #b14d0c;
   /* Categorical colours for charts (spending by category), in a fixed order, validated for
      colour-blind separation on both surfaces (adjacent pairs). "Otras" is neutral. */
   --cat-1: #2a78d6;
@@ -55,61 +64,46 @@
   --cat-5: #e87ba4;
   --cat-6: #008300;
   --cat-7: #6250d6;
-  --cat-other: #a3a0bd;
-  --shadow: 0 18px 50px -24px rgb(80 60 190 / 0.45);
+  --cat-other: #a88274;
+  --shadow: 0 18px 46px -24px rgb(110 50 20 / 0.38);
+  --scrim: rgb(42 23 16 / 0.35);
   --aurora:
-    radial-gradient(60rem 40rem at -10% -10%, rgb(139 108 255 / 0.28), transparent 60%),
-    radial-gradient(50rem 36rem at 110% 0%, rgb(56 200 240 / 0.24), transparent 60%),
-    radial-gradient(48rem 40rem at 90% 100%, rgb(255 132 110 / 0.2), transparent 60%),
-    radial-gradient(44rem 36rem at 0% 100%, rgb(18 179 166 / 0.18), transparent 60%);
+    radial-gradient(60rem 40rem at -10% -10%, rgb(230 120 80 / 0.3), transparent 60%),
+    radial-gradient(50rem 36rem at 110% 10%, rgb(255 200 90 / 0.36), transparent 60%),
+    radial-gradient(44rem 36rem at 10% 70%, rgb(45 200 180 / 0.1), transparent 60%),
+    radial-gradient(48rem 40rem at 100% 100%, rgb(45 200 180 / 0.18), transparent 60%);
 }
 
-/* Dark theme: follows the system unless the person picked one in the app (data-theme on <html>). */
+/* Dark theme: follows the system unless the person picked one in the app (data-theme on <html>).
+   Keep it identical to the :root[data-theme="dark"] block below. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0f0d21;
-    --surface: #1a1733;
-    --segmented-track: color-mix(in srgb, #f3f1ff 7%, #1a1733);
+    --bg: #0c0a09;
+    --surface: #161211;
+    --segmented-track: #1f1a18;
     --segmented-edge: transparent;
-    --glass: rgb(40 36 78 / 0.5);
-    --glass-line: rgb(255 255 255 / 0.1);
-    --line: #2e2a55;
-    --line-strong: #4a4480;
-    --ink: #f3f1ff;
-    --ink-2: #c5c1e8;
-    --ink-3: #9f9bc6;
-    --brand: #8f75ff;
-    --brand-2: #d06bff;
-    --savings: #14a999;
-    --savings-2: #36bfe6;
-    --debt: #ef5f3c;
-    --debt-2: #f7a04a;
-    --warn: #f0a52a;
-  --liquid-a: rgb(255 255 255 / 0.07);
-  --liquid-b: rgb(255 255 255 / 0.015);
-  --liquid-edge: rgb(255 255 255 / 0.11);
-  --liquid-hi: rgb(255 255 255 / 0.2);
-  --liquid-glow: rgb(255 255 255 / 0.05);
-  --liquid-drop: rgb(0 0 0 / 0.55);
-  --bar-fill: linear-gradient(160deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02));
-  --bar-tint: rgb(22 17 52 / 0.66);
-  --bar-edge: rgb(255 255 255 / 0.2);
-  --bar-rim: rgb(0 0 0 / 0.55);
-  --bar-shade: rgb(0 0 0 / 0.38);
-  --bubble-a: rgb(190 175 255 / 0.26);
-  --bubble-b: rgb(190 175 255 / 0.08);
-  --bubble-ring: rgb(170 150 255 / 0.16);
-  --tab-ink: #e4e1fb;
-  --tab-on: #c2b4ff;
-  --cat-1: #3987e5;
-  --cat-2: #d95926;
-  --cat-3: #199e70;
-  --cat-4: #c98500;
-  --cat-5: #d55181;
-  --cat-6: #0ca30c;
-  --cat-7: #9085e9;
-  --cat-other: #6f6b93;
+    --glass: #161211;
+    --glass-line: rgb(255 255 255 / 0.07);
+    --line: #2a221f;
+    --line-strong: #46382f;
+    --ink: #f6efea;
+    --ink-2: #cdbfb7;
+    --ink-3: #9b8c84;
+    --brand: #ff9a3d;
+    --brand-2: #ffb36b;
+    --on-brand: #2a1100;
+    --action: #ff9a3d;
+    --action-solid: #ff9a3d;
+    --on-action: #2a1100;
+    --action-glow: transparent;
+  --plus: linear-gradient(135deg, #ffd98a 0%, #ffab45 55%, #f07a22 100%);
+    --plus: linear-gradient(135deg, #ffd98a 0%, #ffab45 55%, #f07a22 100%);
+    --savings: #2dd4bf;
+    --savings-2: #5ee6d2;
+    --debt: #ff5c7c;
+    --debt-2: #ff8fa5;
+    --warn: #f0b429;
     --liquid-a: rgb(255 255 255 / 0.07);
     --liquid-b: rgb(255 255 255 / 0.015);
     --liquid-edge: rgb(255 255 255 / 0.11);
@@ -117,15 +111,15 @@
     --liquid-glow: rgb(255 255 255 / 0.05);
     --liquid-drop: rgb(0 0 0 / 0.55);
     --bar-fill: linear-gradient(160deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02));
-    --bar-tint: rgb(22 17 52 / 0.66);
+    --bar-tint: rgb(30 22 18 / 0.72);
     --bar-edge: rgb(255 255 255 / 0.2);
     --bar-rim: rgb(0 0 0 / 0.55);
     --bar-shade: rgb(0 0 0 / 0.38);
-    --bubble-a: rgb(190 175 255 / 0.26);
-    --bubble-b: rgb(190 175 255 / 0.08);
-    --bubble-ring: rgb(170 150 255 / 0.16);
-    --tab-ink: #e4e1fb;
-    --tab-on: #c2b4ff;
+    --bubble-a: rgb(255 180 110 / 0.24);
+    --bubble-b: rgb(255 180 110 / 0.07);
+    --bubble-ring: rgb(255 160 90 / 0.16);
+    --tab-ink: #efe4dd;
+    --tab-on: #ffb36b;
     --cat-1: #3987e5;
     --cat-2: #d95926;
     --cat-3: #199e70;
@@ -133,42 +127,66 @@
     --cat-5: #d55181;
     --cat-6: #0ca30c;
     --cat-7: #9085e9;
-    --cat-other: #6f6b93;
-    --shadow: 0 18px 50px -24px rgb(0 0 0 / 0.7);
-    --aurora:
-      radial-gradient(60rem 40rem at -10% -10%, rgb(109 74 255 / 0.32), transparent 60%),
-      radial-gradient(50rem 36rem at 110% 0%, rgb(34 150 200 / 0.24), transparent 60%),
-      radial-gradient(48rem 40rem at 90% 100%, rgb(239 95 60 / 0.18), transparent 60%),
-      radial-gradient(44rem 36rem at 0% 100%, rgb(20 169 153 / 0.2), transparent 60%);
+    --cat-other: #8a7368;
+    --shadow: 0 16px 30px -18px rgb(0 0 0 / 0.9);
+    --scrim: rgb(0 0 0 / 0.55);
+    --aurora: none;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0f0d21;
-  --surface: #1a1733;
-  --segmented-track: color-mix(in srgb, #f3f1ff 7%, #1a1733);
+  --bg: #0c0a09;
+  --surface: #161211;
+  --segmented-track: #1f1a18;
   --segmented-edge: transparent;
-  --glass: rgb(40 36 78 / 0.5);
-  --glass-line: rgb(255 255 255 / 0.1);
-  --line: #2e2a55;
-  --line-strong: #4a4480;
-  --ink: #f3f1ff;
-  --ink-2: #c5c1e8;
-  --ink-3: #9f9bc6;
-  --brand: #8f75ff;
-  --brand-2: #d06bff;
-  --savings: #14a999;
-  --savings-2: #36bfe6;
-  --debt: #ef5f3c;
-  --debt-2: #f7a04a;
-  --warn: #f0a52a;
-  --shadow: 0 18px 50px -24px rgb(0 0 0 / 0.7);
-  --aurora:
-    radial-gradient(60rem 40rem at -10% -10%, rgb(109 74 255 / 0.32), transparent 60%),
-    radial-gradient(50rem 36rem at 110% 0%, rgb(34 150 200 / 0.24), transparent 60%),
-    radial-gradient(48rem 40rem at 90% 100%, rgb(239 95 60 / 0.18), transparent 60%),
-    radial-gradient(44rem 36rem at 0% 100%, rgb(20 169 153 / 0.2), transparent 60%);
+  --glass: #161211;
+  --glass-line: rgb(255 255 255 / 0.07);
+  --line: #2a221f;
+  --line-strong: #46382f;
+  --ink: #f6efea;
+  --ink-2: #cdbfb7;
+  --ink-3: #9b8c84;
+  --brand: #ff9a3d;
+  --brand-2: #ffb36b;
+  --on-brand: #2a1100;
+  --action: #ff9a3d;
+  --action-solid: #ff9a3d;
+  --on-action: #2a1100;
+  --action-glow: transparent;
+  --plus: linear-gradient(135deg, #ffd98a 0%, #ffab45 55%, #f07a22 100%);
+  --savings: #2dd4bf;
+  --savings-2: #5ee6d2;
+  --debt: #ff5c7c;
+  --debt-2: #ff8fa5;
+  --warn: #f0b429;
+  --liquid-a: rgb(255 255 255 / 0.07);
+  --liquid-b: rgb(255 255 255 / 0.015);
+  --liquid-edge: rgb(255 255 255 / 0.11);
+  --liquid-hi: rgb(255 255 255 / 0.2);
+  --liquid-glow: rgb(255 255 255 / 0.05);
+  --liquid-drop: rgb(0 0 0 / 0.55);
+  --bar-fill: linear-gradient(160deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02));
+  --bar-tint: rgb(30 22 18 / 0.72);
+  --bar-edge: rgb(255 255 255 / 0.2);
+  --bar-rim: rgb(0 0 0 / 0.55);
+  --bar-shade: rgb(0 0 0 / 0.38);
+  --bubble-a: rgb(255 180 110 / 0.24);
+  --bubble-b: rgb(255 180 110 / 0.07);
+  --bubble-ring: rgb(255 160 90 / 0.16);
+  --tab-ink: #efe4dd;
+  --tab-on: #ffb36b;
+  --cat-1: #3987e5;
+  --cat-2: #d95926;
+  --cat-3: #199e70;
+  --cat-4: #c98500;
+  --cat-5: #d55181;
+  --cat-6: #0ca30c;
+  --cat-7: #9085e9;
+  --cat-other: #8a7368;
+  --shadow: 0 16px 30px -18px rgb(0 0 0 / 0.9);
+  --scrim: rgb(0 0 0 / 0.55);
+  --aurora: none;
 }
 
 /* Interface size (Ajustes → Tamaño). Everything is in rem, so it all scales together. */
@@ -191,6 +209,8 @@ html[data-scale="lg"] {
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-on-action: var(--on-action);
   --color-savings: var(--savings);
   --color-debt: var(--debt);
   --color-warn: var(--warn);
@@ -309,9 +329,9 @@ body::before {
     text-align: left;
   }
   .btn {
-    background: linear-gradient(135deg, #6d4aff, #9a34e6);
-    box-shadow: 0 10px 24px -12px var(--brand);
-    @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50;
+    background: var(--action);
+    box-shadow: 0 10px 24px -12px var(--action-glow);
+    @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold text-on-action transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50;
   }
   .btn-quiet {
     background: color-mix(in srgb, var(--surface) 55%, transparent);
@@ -373,8 +393,8 @@ body::before {
     @apply cursor-pointer rounded-full border border-[var(--line-strong)] px-3.5 py-1.5 text-sm font-medium text-ink-2 transition-colors hover:text-ink;
   }
   .chip[aria-pressed="true"] {
-    background: linear-gradient(135deg, #6d4aff, #9a34e6);
-    @apply border-transparent text-white;
+    background: var(--action);
+    @apply border-transparent text-on-action;
   }
   .badge {
     @apply inline-flex size-10 shrink-0 items-center justify-center rounded-2xl text-base font-semibold;
@@ -576,7 +596,7 @@ body::before {
     animation: sheet-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .sheet::backdrop {
-    background: rgb(15 13 33 / 0.45);
+    background: var(--scrim);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     animation: fade-in 0.25s ease-out;
@@ -669,7 +689,7 @@ dialog .split-footer {
   }
   /* Liquid glass tinted with the action colour, for the floating "Registrar gasto". */
   .liquid-tint {
-    background: linear-gradient(150deg, rgb(124 92 255 / 0.88), rgb(154 52 230 / 0.78));
+    background: linear-gradient(150deg, rgb(255 178 62 / 0.9), rgb(240 106 31 / 0.82));
     border-color: rgb(255 255 255 / 0.45);
     color: #fff;
   }
@@ -723,8 +743,8 @@ dialog .split-footer {
   }
   .month-chip:has(input:checked) {
     /* The same brand gradient as a pressed filter chip, so every chosen option looks alike. */
-    background: linear-gradient(135deg, #6d4aff, #9a34e6);
-    @apply border-transparent text-white;
+    background: var(--action);
+    @apply border-transparent text-on-action;
   }
   /* A checkbox with its explanation next to it; the whole row is the tap target. */
   .check-row {
@@ -907,8 +927,8 @@ dialog .split-footer {
 .fab.register.tab-plus:hover {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.55),
-    inset 0 -3px 8px rgb(150 85 0 / 0.16),
-    0 3px 8px -3px rgb(180 110 0 / 0.55);
+    inset 0 -3px 8px rgb(150 60 0 / 0.18),
+    0 3px 8px -3px rgb(190 90 0 / 0.55);
 }
 /* The bubble while it follows the finger: lifted off the bar, catching more light. */
 .liquid-bubble-lifted {
@@ -1172,8 +1192,8 @@ main li :is(a, button):not(.btn, .btn-quiet, .chip, .card, .liquid, .fab, .view-
   width: calc((100% - 8px) / var(--n));
   transform: translateX(calc(var(--i) * 100%));
   border-radius: 9999px;
-  background: linear-gradient(135deg, #6d4aff, #9a34e6);
-  box-shadow: 0 8px 20px -10px var(--brand);
+  background: var(--action);
+  box-shadow: 0 8px 20px -10px var(--action-solid);
   transition: transform 420ms cubic-bezier(0.3, 1.35, 0.5, 1);
 }
 .segment {
@@ -1196,7 +1216,7 @@ main li :is(a, button):not(.btn, .btn-quiet, .chip, .card, .liquid, .fab, .view-
   color: var(--ink);
 }
 .segment[data-on] {
-  color: #fff;
+  color: var(--on-action);
 }
 /* The big switch on top of a two-part section (Personales | Compartidos, Créditos | Metas): the
    whole width on phones, taller, with icons. Its pill is placed by both edges, so on the way over
@@ -1320,8 +1340,8 @@ main li :is(a, button):not(.btn, .btn-quiet, .chip, .card, .liquid, .fab, .view-
   height: 5.5rem;
   padding: 0 1rem;
   border-radius: 1.6rem;
-  background: linear-gradient(135deg, #6d4aff, #9a34e6);
-  box-shadow: 0 24px 60px -20px var(--brand);
+  background: linear-gradient(135deg, #4a2a1d, #120d0b);
+  box-shadow: 0 24px 60px -20px rgb(240 106 31 / 0.6);
   animation: splash-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
 }
 @keyframes splash-in {
@@ -1362,13 +1382,13 @@ main li :is(a, button):not(.btn, .btn-quiet, .chip, .card, .liquid, .fab, .view-
 /* Floating action buttons (Registrar on phones, the advisor on computers): solid brand colour,
    no glass. A fine highlight on top, depth inside and a coloured shadow below, like a real key. */
 .fab {
-  color: #fff;
-  background: linear-gradient(135deg, #7a58ff 0%, #6d4aff 45%, #9a34e6 100%);
+  color: var(--on-action);
+  background: var(--action);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.35),
-    inset 0 -3px 8px rgb(40 10 120 / 0.25),
-    0 12px 28px -10px rgb(109 74 255 / 0.75),
-    0 2px 6px -2px rgb(30 10 90 / 0.35);
+    inset 0 -3px 8px rgb(150 60 0 / 0.18),
+    0 12px 28px -12px var(--action-glow),
+    0 2px 6px -2px rgb(90 40 0 / 0.3);
   transition:
     transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 180ms;
@@ -1377,25 +1397,25 @@ main li :is(a, button):not(.btn, .btn-quiet, .chip, .card, .liquid, .fab, .view-
   transform: translateY(-2px);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.35),
-    inset 0 -3px 8px rgb(40 10 120 / 0.25),
-    0 18px 36px -12px rgb(109 74 255 / 0.85),
-    0 3px 8px -2px rgb(30 10 90 / 0.35);
+    inset 0 -3px 8px rgb(150 60 0 / 0.18),
+    0 18px 36px -12px var(--action-glow),
+    0 3px 8px -2px rgb(90 40 0 / 0.3);
 }
 .fab:active {
   transform: scale(0.95);
   transition-duration: 60ms;
 }
-/* Registrar, on every screen: the gold of the favourite star and the cards' chip, so it is never
-   taken for the screen's own (purple) button. Dark text in both themes: over 7:1 on every stop. */
+/* Registrar, on every screen: the «+» in uchuva, lighter and golder than the screen's own buttons,
+   in both themes. Dark text: over 7:1 on every stop. */
 .register,
 .register:hover {
-  color: #1b1740;
-  background: linear-gradient(135deg, #ffe38f 0%, #ffc83d 55%, #f0aa2c 100%);
+  color: #2a1100;
+  background: var(--plus);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.55),
-    inset 0 -3px 8px rgb(150 85 0 / 0.16),
-    0 12px 26px -12px rgb(240 170 44 / 0.85),
-    0 2px 6px -2px rgb(90 55 0 / 0.25);
+    inset 0 -3px 8px rgb(150 60 0 / 0.18),
+    0 12px 26px -12px rgb(240 122 34 / 0.8),
+    0 2px 6px -2px rgb(90 40 0 / 0.25);
 }
 /* The advisor's floating chat (computers): a solid panel that springs up from its button. */
 .advisor-panel {
@@ -1403,7 +1423,7 @@ main li :is(a, button):not(.btn, .btn-quiet, .chip, .card, .liquid, .fab, .view-
   border: 1px solid var(--line);
   box-shadow:
     0 30px 70px -24px var(--liquid-drop),
-    0 8px 24px -12px rgb(30 10 90 / 0.25);
+    0 8px 24px -12px rgb(60 25 10 / 0.25);
   transform-origin: bottom right;
   transition:
     transform 320ms cubic-bezier(0.2, 0.9, 0.25, 1.15),

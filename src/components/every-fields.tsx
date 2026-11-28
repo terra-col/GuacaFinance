@@ -40,7 +40,7 @@ const presetOf = (every: Every) => (every === "monthly" ? "month" : every === "b
 
 const Step = ({ n, children }: { n: number; children: React.ReactNode }) => (
   <span className="flex items-center gap-2 text-sm font-semibold text-ink">
-    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white" aria-hidden="true">
+    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-on-brand" aria-hidden="true">
       {n}
     </span>
     {children}
@@ -189,7 +189,7 @@ export function EveryFields({
                   aria-label={d === 31 ? "31 o el último día" : `Día ${d}`}
                   // The same days as the date picker's calendar; today's day of the month is ringed.
                   className={`num flex h-9 items-center justify-center rounded-lg text-sm transition-colors ${
-                    day === d ? "bg-brand font-semibold text-white" : Number(today.slice(8)) === d ? "font-semibold text-brand ring-1 ring-brand ring-inset hover:bg-brand/10" : "hover:bg-brand/10"
+                    day === d ? "bg-brand font-semibold text-on-brand" : Number(today.slice(8)) === d ? "font-semibold text-brand ring-1 ring-brand ring-inset hover:bg-brand/10" : "hover:bg-brand/10"
                   }`}
                   onClick={() => onChange({ ...value, day: d })}
                 >

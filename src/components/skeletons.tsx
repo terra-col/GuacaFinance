@@ -12,7 +12,7 @@ export function LoadingMark({ text }: { text: string }) {
       <span
         aria-hidden="true"
         className="relative flex size-9 items-center gap-0.5 rounded-xl px-1.5 shadow-lg"
-        style={{ background: "linear-gradient(135deg, #6d4aff, #9a34e6)" }}
+        style={{ background: "linear-gradient(135deg, #4a2a1d, #120d0b)" }}
       >
         <span className="breathe h-1.5 w-[58%] origin-right rounded-l-full bg-white" />
         <span className="breathe h-1.5 flex-1 origin-left rounded-r-full bg-white/55 [animation-delay:-0.6s]" />

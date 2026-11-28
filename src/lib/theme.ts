@@ -7,7 +7,7 @@ export function parseTheme(value: string | undefined): ThemeChoice {
   return value === "light" || value === "dark" ? value : "system";
 }
 
-const THEME_COLOR = { light: "#f4f2ff", dark: "#0f0d21" };
+const THEME_COLOR = { light: "#fbf5ef", dark: "#0c0a09" };
 
 /** Applies a choice to the page right away and remembers it for a year. */
 export function applyTheme(choice: ThemeChoice) {

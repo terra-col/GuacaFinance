@@ -104,7 +104,7 @@ export function WalletGuide({ origin }: { origin: string }) {
           phone={
             <Phone title="Ajustes">
               <Row icon="W" label="Apple Wallet" value="Sin token" />
-              <div className="relative self-start rounded-lg bg-brand px-3 py-1 text-[11px] font-semibold text-white ring-2 ring-brand ring-offset-2 ring-offset-surface">
+              <div className="relative self-start rounded-lg bg-brand px-3 py-1 text-[11px] font-semibold text-on-brand ring-2 ring-brand ring-offset-2 ring-offset-surface">
                 Generar
                 <Tap />
               </div>
@@ -318,7 +318,7 @@ export function WalletGuide({ origin }: { origin: string }) {
                   <strong>Visa Oro</strong> · Éxito
                 </p>
                 <p className="num font-semibold text-ink">$ 85.000</p>
-                <span className="self-start rounded-md bg-brand px-2 py-0.5 text-[10px] font-semibold text-white">Registrar</span>
+                <span className="self-start rounded-md bg-brand px-2 py-0.5 text-[10px] font-semibold text-on-brand">Registrar</span>
                 <Tap />
               </div>
             </Phone>

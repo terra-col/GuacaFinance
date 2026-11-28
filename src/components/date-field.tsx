@@ -188,7 +188,7 @@ export function DateField({
                     aria-pressed={date === value}
                     aria-label={formatDate(date)}
                     className={`num flex h-9 items-center justify-center rounded-lg text-sm transition-colors disabled:pointer-events-none disabled:opacity-30 ${
-                      date === value ? "bg-brand font-semibold text-white" : date === today ? "font-semibold text-brand ring-1 ring-brand ring-inset hover:bg-brand/10" : "hover:bg-brand/10"
+                      date === value ? "bg-brand font-semibold text-on-brand" : date === today ? "font-semibold text-brand ring-1 ring-brand ring-inset hover:bg-brand/10" : "hover:bg-brand/10"
                     }`}
                   >
                     {Number(date.slice(8))}

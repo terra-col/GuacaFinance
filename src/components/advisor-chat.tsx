@@ -143,7 +143,7 @@ export function AdvisorChat({ panel = false, autoFocus = false, userId = null }:
       ) : (
         <ol className="flex flex-col gap-3" aria-live="polite">
           {messages.map((m, i) => (
-            <li key={i} className={`rise max-w-[92%] rounded-3xl px-4 py-3 ${m.role === "user" ? "self-end bg-brand text-white" : "self-start bg-surface/70"}`}>
+            <li key={i} className={`rise max-w-[92%] rounded-3xl px-4 py-3 ${m.role === "user" ? "self-end bg-brand text-on-brand" : "self-start bg-surface/70"}`}>
               {m.role === "user" ? (
                 <p className="whitespace-pre-wrap">{m.content}</p>
               ) : (
