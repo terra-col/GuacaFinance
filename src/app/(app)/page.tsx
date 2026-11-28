@@ -17,6 +17,9 @@ import { SharedSummary } from "@/components/shared-summary";
 import { loadPending, pendingCount } from "@/lib/pending";
 import { TourButton } from "@/components/tour";
 import { Icon } from "@/components/icons";
+import { BillForm, IncomeForm } from "@/components/bill-forms";
+import { CompleteGuaca } from "@/components/complete-guaca";
+import { FirstAccount } from "@/components/first-account";
 
 const LEVEL = { urgent: "Urgente", warn: "Atención", idea: "Idea" };
 // Phones swipe through the cards sideways; wider screens lay them out in two columns.
@@ -86,15 +89,7 @@ async function Dashboard({ searchParams }: Props) {
       <>
       {greeting}
       <SharedSummary position={position} invitations={invitations} />
-      <section className="max-w-xl pt-2" data-tour="accounts">
-        <h2 className="display text-3xl">Empieza por lo que tienes y lo que debes</h2>
-        <p className="mt-3 text-ink-2">
-          Registra tus cuentas de ahorros, tarjetas y créditos con el saldo de hoy. Desde ahí, cada pago y cada gasto mueve el balance.
-        </p>
-        <div className="mt-5">
-          <AddAccount today={today} autoOpen={addNow} label="Agregar la primera cuenta" />
-        </div>
-      </section>
+      <FirstAccount today={today} />
       </>
     );
   }
@@ -121,6 +116,17 @@ async function Dashboard({ searchParams }: Props) {
   const plan = planReady && incomes.length > 0 ? monthPlan(incomeChecklist(incomes, txs, month, today, skips, planned), checklist, budgets, planSpending(txs, flows, accounts, month, shared.links, house)) : null;
   const cardLimit = debts.reduce((sum, a) => sum + (a.credit_limit ?? 0), 0);
   const cardUsed = debts.filter((a) => a.credit_limit).reduce((sum, a) => sum + Math.max(0, balanceAt(a, txs)), 0);
+
+  // «Completa tu guaca»: each task ticks itself from the real data.
+  const { count: walletTokens } = await supabase.from("api_tokens").select("kind", { count: "exact", head: true }).eq("kind", "wallet");
+  const ownMoney = accounts.filter((a) => a.kind === "savings" || a.kind === "cash").map(({ id, name }) => ({ id, name }));
+  const tasks = {
+    sueldo: incomes.length > 0,
+    fijos: bills.length > 0,
+    tarjetas: accounts.some((a) => a.kind === "credit_card"),
+    prestamos: accounts.some((a) => a.kind === "loan"),
+    wallet: (walletTokens ?? 0) > 0,
+  };
 
   return (
     <>
@@ -165,6 +171,13 @@ async function Dashboard({ searchParams }: Props) {
           </div>
         </div>
       </div>
+
+      <CompleteGuaca
+        userId={user.id}
+        today={today}
+        tasks={tasks}
+        forms={{ sueldo: <IncomeForm accounts={ownMoney} currentMonth={month} inModal />, fijos: <BillForm inModal /> }}
+      />
 
       <SharedSummary position={position} invitations={invitations} />
 

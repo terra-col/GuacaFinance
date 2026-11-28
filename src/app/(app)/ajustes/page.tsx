@@ -78,7 +78,7 @@ export default async function SettingsPage() {
         <ScalePicker initial={parseScale((await cookies()).get(SCALE_COOKIE)?.value)} />
       </section>
 
-      <section className="card flex flex-col gap-4">
+      <section id="wallet" className="card flex scroll-mt-4 flex-col gap-4">
         <div>
           <h2 className="display text-2xl">Apple Wallet: registrar pagos automáticamente</h2>
           <p className="text-sm text-ink-3">

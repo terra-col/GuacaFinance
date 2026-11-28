@@ -5,11 +5,15 @@ import { APP_TAGLINE } from "@/lib/brand";
 import { phoneLoginReady } from "@/lib/phone-login";
 import { INVITE_COOKIE, invitePath } from "@/lib/shared";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
-import { LoginForm } from "./login-form";
+import { WELCOME_COOKIE } from "@/lib/welcome";
+import { LoginStart } from "./login-start";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ enlace?: string; registro?: string }> }) {
   const { enlace, registro } = await searchParams;
-  const toGroup = Boolean(invitePath((await cookies()).get(INVITE_COOKIE)?.value));
+  const jar = await cookies();
+  const toGroup = Boolean(invitePath(jar.get(INVITE_COOKIE)?.value));
+  // The welcome, once per device; not when someone arrives with a link (invitation, expired link).
+  const welcome = !jar.get(WELCOME_COOKIE) && !enlace && !registro && !toGroup;
 
   return (
     <AuthShell subtitle={APP_TAGLINE}>
@@ -35,7 +39,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <span className="font-semibold text-ink">Te invitaron a Guaca.</span> Escribe tu nombre, tu correo y una contraseña nueva. Te llegará un correo para confirmar (si no aparece, revisa la carpeta de spam).
             </p>
           )}
-          <LoginForm startWithSignup={Boolean(registro)} phoneLogin={phoneLoginReady()} />
+          <LoginStart welcome={welcome} startWithSignup={Boolean(registro)} phoneLogin={phoneLoginReady()} />
           <Link href="/recuperar" className="text-center text-sm font-medium text-brand">
             ¿Olvidaste tu contraseña?
           </Link>

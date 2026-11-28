@@ -33,6 +33,13 @@ export function LoginForm({ startWithSignup = false, phoneLogin = false }: { sta
         </div>
       </div>
       {signup && (
+        <div className="rise flex flex-col gap-1 text-center">
+          <span className="pill pill-idea self-center">Paso 1 de 2</span>
+          <h2 className="display mt-1 text-2xl">Crea tu guaca</h2>
+          <p className="text-sm text-ink-2">Tu nombre, tu correo y una contraseña. Lo demás lo agregas cuando quieras.</p>
+        </div>
+      )}
+      {signup && (
         <div className="rise grid gap-4">
           <label className="field">
             Tu nombre
@@ -77,7 +84,7 @@ export function LoginForm({ startWithSignup = false, phoneLogin = false }: { sta
           {state.message}
         </p>
       )}
-      <SubmitButton className="btn h-11">{signup ? "Crear cuenta" : "Entrar"}</SubmitButton>
+      <SubmitButton className="btn h-11">{signup ? "Continuar" : "Entrar"}</SubmitButton>
       {/* Stays up through the redirect, until the first screen of the app arrives. */}
       <FormSplash text={signup ? "Creando tu cuenta…" : "Abriendo tus finanzas…"} />
     </form>

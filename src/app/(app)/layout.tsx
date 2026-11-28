@@ -20,7 +20,7 @@ import { SharedReadyProvider } from "@/components/shared-ready";
 import { RecurrenceReadyProvider } from "@/components/recurrence-ready";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { pending, accounts, categories, userId, tourSeen, sharedReady, socialReady, noticeCount, recurrenceReady, incomeRecurrenceReady, customPeriodsReady, currenciesReady, accountCurrenciesReady, transfersReady, today } = await loadShell();
+  const { pending, accounts, categories, userId, sharedReady, socialReady, noticeCount, recurrenceReady, incomeRecurrenceReady, customPeriodsReady, currenciesReady, accountCurrenciesReady, transfersReady, today } = await loadShell();
 
   return (
     // Every category field (Registrar, editing a movement, fixed bills, Wallet's inbox) offers the person's own categories too.
@@ -60,7 +60,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </header>
       <main className="flex flex-col gap-6 sm:gap-8">{children}</main>
       <AdvisorDock provider={aiProvider()} userId={userId} />
-      <Tour autoStart={!tourSeen} userId={userId} />
+      <Tour autoStart={false} userId={userId} />
     </div>
     </CurrencyProvider>
     </RecurrenceReadyProvider>
