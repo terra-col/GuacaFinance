@@ -65,26 +65,20 @@ export function GuacaLogo({ fontSize = 24, className }: { fontSize?: number; cla
   );
 }
 
-/** The app icon: dark clay square with a gold glow, the symbol at 75 %. */
+/** The lowercase «g» of Outfit 800, outlined so it never depends on the font loading. */
+const G_PATH =
+  "M259 -222Q178 -222 115.5 -194.5Q53 -167 18 -117L123 -13Q148 -40 178 -55.5Q208 -71 251 -71Q303 -71 333.5 -45.5Q364 -20 364 28L364 155L392 261L367 366L367 489L538 489L538 34Q538 -44 501.5 -101.5Q465 -159 402 -190.5Q339 -222 259 -222ZM251 18Q183 18 130.5 49.5Q78 81 48 136Q18 191 18 259Q18 327 48 381Q78 435 130.5 467Q183 499 251 499Q297 499 335.5 482.5Q374 466 398 436.5Q422 407 428 368L428 149Q422 110 397.5 80.5Q373 51 335 34.5Q297 18 251 18ZM283 169Q311 169 331.5 181.5Q352 194 363 214.5Q374 235 374 259Q374 284 363 304Q352 324 332 336.5Q312 349 284 349Q257 349 236.5 336.5Q216 324 205 303.5Q194 283 194 259Q194 236 205 215.5Q216 195 236 182Q256 169 283 169Z";
+
+/**
+ * The app icon (home screen, favicon): the «g» monogram in cream on espresso, the gold coin as its
+ * dot. Flat, three inks, no gradients or glow. The pot stays the logo inside the app.
+ */
 export function GuacaAppIcon({ size = 48, className }: { size?: number; className?: string }) {
-  const id = useId().replace(/:/g, "");
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id={`${id}bg`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#4a2a1d" />
-          <stop offset="1" stopColor="#120d0b" />
-        </linearGradient>
-        <radialGradient id={`${id}gl`} cx="0.5" cy="0.25" r="0.5">
-          <stop offset="0" stopColor="#ffcf5a" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#ffcf5a" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect width="120" height="120" rx="28" fill={`url(#${id}bg)`} />
-      <rect width="120" height="120" rx="28" fill={`url(#${id}gl)`} />
-      <g transform="translate(15 13) scale(0.75)">
-        <Pot id={`${id}p`} />
-      </g>
+      <rect width="120" height="120" rx="28" fill="#1c1310" />
+      <path transform="translate(32.3 83) scale(0.084 -0.084)" d={G_PATH} fill="#F6E7CF" />
+      <circle cx="78" cy="27" r="9" fill="#F2B43A" />
     </svg>
   );
 }

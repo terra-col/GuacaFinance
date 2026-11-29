@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { ICON_VERSION } from "@/lib/brand";
 
 interface InstallPrompt extends Event {
   prompt: () => Promise<void>;
@@ -40,7 +41,7 @@ export function InstallCard() {
     <section className="card flex flex-col gap-3">
       <div className="flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/icon-192.png" alt="" className="size-12 rounded-2xl shadow-md" />
+        <img src={`/icons/icon-192.png?v=${ICON_VERSION}`} alt="" className="size-12 rounded-2xl shadow-md" />
         <div>
           <h2 className="display text-2xl">Instalar como app</h2>
           <p className="text-sm text-ink-3">Guaca en tu pantalla de inicio, a pantalla completa y sin la barra del navegador.</p>

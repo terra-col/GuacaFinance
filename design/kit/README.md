@@ -68,6 +68,7 @@ Orden sugerido: tokens → tarjetas y botones → barra y píldora → íconos (
 
 ## Notas
 
-- **Ícono de la app:** el PNG de 1024 px tiene esquinas redondeadas y fondo transparente. Para la App Store hay que exportar un cuadrado sin transparencia, porque iOS pone las esquinas.
+- **Ícono de la app:** es el monograma «g» de Outfit 800 en crema (#F6E7CF) sobre espresso (#1c1310), con la moneda dorada (#F2B43A) como punto. Plano, sin degradados ni brillo. La vasija sigue siendo el logo dentro de la app. El SVG tiene esquinas redondeadas (favicon); el PNG de 1024 px es un cuadrado sin transparencia, listo para tiendas, porque el teléfono pone las esquinas.
+- **Al cambiar el ícono**, sube `ICON_VERSION` en `src/lib/brand.ts` para que Android lo note. En iPhone no se actualiza solo: hay que quitar la app del escritorio y volver a agregarla.
 - **Letras:** Outfit y Plus Jakarta Sans. La app ya las carga con `@fontsource-variable`; `tokens.css` nombra las dos versiones.
 - **Si cambia un valor:** hay que cambiarlo en `tokens.css` (en los dos bloques de noche) y en `tokens.ts`.
