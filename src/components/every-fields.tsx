@@ -117,9 +117,17 @@ export function EveryFields({
     <div className="flex flex-col gap-2 sm:col-span-2" data-every>
       <Step n={1}>¿Cada cuánto se repite?</Step>
       <input type="hidden" name={names.every} value={every} />
-      <div className="grid grid-cols-2 gap-1.5 min-[420px]:grid-cols-5" role="group" aria-label="Cada cuánto se repite">
-        {[...PRESETS, { key: "other", label: "Otro" }].map((p) => (
-          <button key={p.key} type="button" className="chip h-11 px-2" aria-pressed={chosen === p.key} data-preset={p.key} onClick={() => pickPreset(p.key)}>
+      {/* Three over two (six-column grid): five in one row cut «Quincenal» on phones. */}
+      <div className="grid grid-cols-6 gap-1.5" role="group" aria-label="Cada cuánto se repite">
+        {[...PRESETS, { key: "other", label: "Otro" }].map((p, i) => (
+          <button
+            key={p.key}
+            type="button"
+            className={`chip h-11 truncate px-2 ${i < 3 ? "col-span-2" : "col-span-3"}`}
+            aria-pressed={chosen === p.key}
+            data-preset={p.key}
+            onClick={() => pickPreset(p.key)}
+          >
             {p.label}
           </button>
         ))}
