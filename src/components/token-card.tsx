@@ -8,13 +8,14 @@ import { CopyField } from "./copy-button";
 /** Creates a token and shows it once. `render` turns the raw token into what the user copies. */
 export function TokenCard({ kind, exists, origin }: { kind: "wallet" | "calendar"; exists: boolean; origin: string }) {
   const [state, action] = useActionState<FormState, FormData>(createToken, {});
-  const value = state.token ? (kind === "calendar" ? `${origin}/api/calendar/${state.token}.ics` : state.token) : null;
+  // The wallet one is copied ready to paste in the Shortcut header, «Bearer » included.
+  const value = state.token ? (kind === "calendar" ? `${origin}/api/calendar/${state.token}.ics` : `Bearer ${state.token}`) : null;
   return (
     <div className="flex flex-col gap-3">
       {value ? (
         <>
           <p className="text-sm text-ink-2">
-            {kind === "calendar" ? "Tu dirección de calendario" : "Tu token"}. Cópialo ahora: no se vuelve a mostrar.
+            {kind === "calendar" ? "Tu dirección de calendario" : "Tu token, listo para pegar (ya incluye «Bearer»)"}. Cópialo ahora: no se vuelve a mostrar.
           </p>
           <CopyField value={value} />
         </>

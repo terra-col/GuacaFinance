@@ -207,10 +207,9 @@ function ManualSteps({ origin }: { origin: string }) {
           </p>
           <CopyField value="Authorization" />
           <p>
-            Ahora vuelve aquí, toca <strong className="text-ink">«Generar»</strong> arriba en esta sección y copia el token: solo se muestra una vez. En el texto del encabezado
-            va la palabra <code>Bearer</code>, un espacio y tu token:
+            Ahora vuelve aquí, toca <strong className="text-ink">«Generar»</strong> arriba en esta sección y copia el token: solo se muestra una vez. Pégalo en el texto del
+            encabezado tal cual; ya incluye la palabra <code>Bearer</code>.
           </p>
-          <CopyField value="Bearer " label="Copiar «Bearer »" />
         </Step>
 
         <Step
@@ -349,7 +348,7 @@ export function WalletGuide({ origin }: { origin: string }) {
       <ol className="flex flex-col gap-4" aria-label="Configurar Apple Wallet">
         <Quick n={1} title="Genera y copia tu token">
           <p>
-            Arriba en esta sección toca <strong className="text-ink">«Generar»</strong> y copia el token. Solo se muestra una vez; si lo pierdes, genera otro.
+            Arriba en esta sección toca <strong className="text-ink">«Generar»</strong> y cópialo: ya viene listo para pegar, con la palabra <code>Bearer</code> incluida. Solo se muestra una vez; si lo pierdes, genera otro.
           </p>
         </Quick>
         <Quick n={2} title="Instala el atajo">
@@ -363,7 +362,7 @@ export function WalletGuide({ origin }: { origin: string }) {
         <Quick n={3} title="Pega tu token en el atajo">
           <p>
             En <strong className="text-ink">Atajos</strong> abre el atajo de Guaca. En <strong className="text-ink">Encabezados</strong>, toca el texto de{" "}
-            <code>Authorization</code> (dice <code>Bearer</code>) y pega tu token justo después del espacio.
+            <code>Authorization</code> y pega lo que copiaste, tal cual.
           </p>
         </Quick>
         <Quick n={4} title="Paga y vincula la tarjeta">

@@ -1,16 +1,17 @@
 import { formatCOP, parseWalletAmount } from "@/lib/finance";
 import { createAnonClient } from "@/lib/supabase/anon";
+import { walletToken } from "@/lib/wallet-token";
 
 const str = (v: unknown) => (typeof v === "string" || typeof v === "number" ? String(v) : "");
 
 /**
  * Receives one Apple Wallet payment from the iPhone Shortcut:
- *   POST /api/wallet   Authorization: Bearer <token>
+ *   POST /api/wallet   Authorization: Bearer <token>   (the bare token works too)
  *   { "card": "Visa Oro", "merchant": "Éxito", "amount": "$ 85.000,00" }
  * The `message` in the reply is meant to be shown as the Shortcut's notification.
  */
 export async function POST(request: Request) {
-  const token = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
+  const token = walletToken(request.headers.get("authorization"));
   if (!token) return Response.json({ error: "Falta el token." }, { status: 401 });
 
   let body: Record<string, unknown>;
