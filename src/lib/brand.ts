@@ -21,4 +21,4 @@ export const ICON_VERSION = 3;
 export const WALLET_SHORTCUT_URL = "https://www.icloud.com/shortcuts/1d44dcc00f274ab8895f684f02b801f3";
 
 /** The Wallet video tutorial, shown in a sheet from the guide. null hides the button until the video is ready. */
-export const WALLET_VIDEO_URL: string | null = null;
+export const WALLET_VIDEO_URL: string | null = "/videos/guaca-wallet.mp4";
