@@ -12,7 +12,7 @@ const str = (v: unknown) => (typeof v === "string" || typeof v === "number" ? St
  */
 export async function POST(request: Request) {
   const token = walletToken(request.headers.get("authorization"));
-  if (!token) return Response.json({ error: "Falta el token." }, { status: 401 });
+  if (!token) return Response.json({ error: "Falta el token.", message: "Tu token no sirve: genera uno nuevo en Guaca (Ajustes) y pégalo en el atajo." }, { status: 401 });
 
   let body: Record<string, unknown>;
   try {
@@ -36,11 +36,13 @@ export async function POST(request: Request) {
     p_amount: amount ?? 0,
   });
   if (error) return Response.json({ error: "No se pudo registrar el pago." }, { status: 502 });
-  if (!data) return Response.json({ error: "Token no válido." }, { status: 401 });
+  if (!data) return Response.json({ error: "Token no válido.", message: "Tu token no sirve: genera uno nuevo en Guaca (Ajustes) y pégalo en el atajo." }, { status: 401 });
 
   const status = (data as { status: string }).status;
   const message =
-    status === "posted"
+    status === "test"
+      ? "Conexión lista: tus pagos con Apple Pay se anotarán solos."
+      : status === "posted"
       ? `Registrado: ${formatCOP(amount!)}${merchant ? ` en ${merchant}` : ""}`
       : status === "duplicate"
         ? "Ya estaba registrado."

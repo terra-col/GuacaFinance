@@ -138,7 +138,8 @@ function ManualSteps({ origin }: { origin: string }) {
         >
           <p>
             Busca <strong className="text-ink">Wallet</strong> y, en la sección <strong className="text-ink">Automatización</strong>, elige la de Wallet que se activa al tocar
-            una tarjeta o pase. Así el atajo corre cada vez que pagas.
+            una tarjeta o pase. Así el atajo corre cada vez que pagas. Si arriba dice que la automatización está desactivada, toca la flechita del disparador y
+            activa «Automatización».
           </p>
           <p className="text-xs text-ink-3">Si tu iPhone está en inglés dice «When I tap a Wallet Card or Pass».</p>
         </Step>
@@ -344,7 +345,7 @@ export function WalletGuide({ origin }: { origin: string }) {
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="display text-xl">Cómo configurarlo</h3>
-        <p className="text-xs text-ink-3">4 pasos · desde el iPhone</p>
+        <p className="text-xs text-ink-3">5 pasos · desde el iPhone</p>
       </div>
       {WALLET_VIDEO_URL && <WalletVideo src={WALLET_VIDEO_URL} />}
       <ol className="flex flex-col gap-4" aria-label="Configurar Apple Wallet">
@@ -367,9 +368,18 @@ export function WalletGuide({ origin }: { origin: string }) {
             <code>Authorization</code> y pega lo que copiaste, tal cual.
           </p>
         </Quick>
-        <Quick n={4} title="Paga y vincula la tarjeta">
+        <Quick n={4} title="Enciende la automatización">
           <p>
-            El atajo se activa solo al pagar con Apple Pay; si iOS te pregunta, déjalo activo. La <strong className="text-ink">primera vez</strong> con cada tarjeta, el pago
+            En el atajo, toca la flechita de <strong className="text-ink">«Al tocar cualquier tarjeta»</strong> y activa <strong className="text-ink">«Automatización»</strong>.
+            Mientras esté apagada, arriba dice que la automatización está desactivada y no se registra nada.
+          </p>
+          <p className="text-xs text-ink-3">
+            Para probarlo, toca el botón de reproducir y acepta los permisos: te llega «Conexión lista». En inglés dice «When Any Card is tapped» y «Automation».
+          </p>
+        </Quick>
+        <Quick n={5} title="Paga y vincula la tarjeta">
+          <p>
+            Desde ahí el atajo corre solo cada vez que pagas con Apple Pay. La <strong className="text-ink">primera vez</strong> con cada tarjeta, el pago
             llega a <strong className="text-ink">«Por revisar»</strong> en Movimientos: elige la cuenta, regístralo y la tarjeta queda vinculada.
           </p>
         </Quick>

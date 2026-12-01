@@ -94,6 +94,14 @@ test("wallet_ingest: zero amount or unknown card goes to the review inbox, not t
   assert.equal((await as(ANA, "select * from transactions")).length, 2);
 });
 
+test("wallet_ingest: running the Shortcut by hand (no card, merchant or amount) is a test that writes nothing", async () => {
+  const before = (await as(ANA, "select * from wallet_inbox")).length;
+  assert.deepEqual(await ingest("w-ana", "", "", 0), { status: "test" });
+  assert.deepEqual(await ingest("w-ana", "  ", null, null), { status: "test" });
+  assert.equal(await ingest("nope", "", "", 0), null, "a bad token still gets nothing");
+  assert.equal((await as(ANA, "select * from wallet_inbox")).length, before);
+});
+
 test("calendar_feed: only the token owner's debts with a due day, and no balances", async () => {
   const rows = await as(null, "select * from calendar_feed('c-ana')");
   assert.deepEqual(rows.map((r) => [r.name, r.kind, r.due_day]), [["Internet", "bill", 5], ["Visa", "credit_card", 20]]);
