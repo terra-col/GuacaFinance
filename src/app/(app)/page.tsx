@@ -19,6 +19,7 @@ import { TourButton } from "@/components/tour";
 import { Icon } from "@/components/icons";
 import { BillForm, IncomeForm } from "@/components/bill-forms";
 import { CompleteGuaca } from "@/components/complete-guaca";
+import { WalletPromo } from "@/components/wallet-promo";
 import { FirstAccount } from "@/components/first-account";
 
 const LEVEL = { urgent: "Urgente", warn: "Atención", idea: "Idea" };
@@ -118,14 +119,14 @@ async function Dashboard({ searchParams }: Props) {
   const cardUsed = debts.filter((a) => a.credit_limit).reduce((sum, a) => sum + Math.max(0, balanceAt(a, txs)), 0);
 
   // «Completa tu guaca»: each task ticks itself from the real data.
-  const { count: walletTokens } = await supabase.from("api_tokens").select("kind", { count: "exact", head: true }).eq("kind", "wallet");
+  const { data: walletTokens } = await supabase.from("api_tokens").select("kind").eq("kind", "wallet").limit(1);
   const ownMoney = accounts.filter((a) => a.kind === "savings" || a.kind === "cash").map(({ id, name }) => ({ id, name }));
   const tasks = {
     sueldo: incomes.length > 0,
     fijos: bills.length > 0,
     tarjetas: accounts.some((a) => a.kind === "credit_card"),
     prestamos: accounts.some((a) => a.kind === "loan"),
-    wallet: (walletTokens ?? 0) > 0,
+    wallet: (walletTokens ?? []).length > 0,
   };
 
   return (
@@ -171,6 +172,8 @@ async function Dashboard({ searchParams }: Props) {
           </div>
         </div>
       </div>
+
+      {!tasks.wallet && <WalletPromo userId={user.id} />}
 
       <CompleteGuaca
         userId={user.id}

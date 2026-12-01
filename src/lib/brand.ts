@@ -19,3 +19,6 @@ export const ICON_VERSION = 3;
  * /api/wallet address, so when the domain changes the shortcut is edited, shared again and this link replaced.
  */
 export const WALLET_SHORTCUT_URL = "https://www.icloud.com/shortcuts/11c665d92191487fb0d7a2e38f1fe6b5";
+
+/** The Wallet video tutorial, shown in a sheet from the guide. null hides the button until the video is ready. */
+export const WALLET_VIDEO_URL: string | null = null;

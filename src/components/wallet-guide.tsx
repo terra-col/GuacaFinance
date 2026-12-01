@@ -1,7 +1,8 @@
 import { Carousel } from "./carousel";
 import { CopyField } from "./copy-button";
 import { Icon } from "./icons";
-import { WALLET_SHORTCUT_URL } from "@/lib/brand";
+import { WALLET_SHORTCUT_URL, WALLET_VIDEO_URL } from "@/lib/brand";
+import { WalletVideo } from "./wallet-video";
 
 /*
  * The Apple Wallet setup (iOS 26) as a carousel of steps. Each step has a drawing of the iPhone screen
@@ -345,6 +346,7 @@ export function WalletGuide({ origin }: { origin: string }) {
         <h3 className="display text-xl">Cómo configurarlo</h3>
         <p className="text-xs text-ink-3">4 pasos · desde el iPhone</p>
       </div>
+      {WALLET_VIDEO_URL && <WalletVideo src={WALLET_VIDEO_URL} />}
       <ol className="flex flex-col gap-4" aria-label="Configurar Apple Wallet">
         <Quick n={1} title="Genera y copia tu token">
           <p>
