@@ -68,7 +68,8 @@ Orden sugerido: tokens → tarjetas y botones → barra y píldora → íconos (
 
 ## Notas
 
-- **Ícono de la app:** es «guaca» en Outfit 800, café (#2A1710) sobre crema (#F7F1EA), con la moneda de oro (#F2B33D) cayendo sobre la «g». Plano, sin degradados ni brillo. La vasija sigue siendo el logo dentro de la app. El SVG tiene esquinas redondeadas (favicon); el PNG de 1024 px es un cuadrado sin transparencia, listo para tiendas, porque el teléfono pone las esquinas.
+- **Ícono de la app:** es «guaca» en Outfit 800, café (#2A1710) sobre crema (#F7F1EA), con la moneda de oro (#F2B33D) cayendo sobre la «g». Plano, sin degradados ni brillo. La vasija sigue siendo el logo dentro de la app. El PNG de 1024 px es un cuadrado sin transparencia, listo para tiendas, porque el teléfono pone las esquinas.
+- **Ícono del navegador (favicon):** es la vasija sola, sin fondo (`src/app/icon.svg`, el mismo dibujo de `guaca-simbolo.svg` recortado más justo). A 16 px la palabra «guaca» no se lee; la vasija sí.
 - **Al cambiar el ícono**, sube `ICON_VERSION` en `src/lib/brand.ts` para que Android lo note. En iPhone no se actualiza solo: hay que quitar la app del escritorio y volver a agregarla.
 - **Letras:** Outfit y Plus Jakarta Sans. La app ya las carga con `@fontsource-variable`; `tokens.css` nombra las dos versiones.
 - **Si cambia un valor:** hay que cambiarlo en `tokens.css` (en los dos bloques de noche) y en `tokens.ts`.
