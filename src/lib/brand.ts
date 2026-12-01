@@ -13,3 +13,9 @@ export const APP_TAGLINE = "Tu plata, clara y en movimiento.";
  * on the home screen. iOS never refreshes it; there the app has to be removed and added again.
  */
 export const ICON_VERSION = 3;
+
+/**
+ * The Apple Wallet shortcut, shared from the Shortcuts app as an iCloud link (no token inside). It carries the
+ * /api/wallet address, so when the domain changes the shortcut is edited, shared again and this link replaced.
+ */
+export const WALLET_SHORTCUT_URL = "https://www.icloud.com/shortcuts/810a6f20042148938b420ccd1bc9daeb";

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { createToken, type FormState } from "@/app/actions";
 import { SubmitButton } from "./submit-button";
+import { CopyField } from "./copy-button";
 
 /** Creates a token and shows it once. `render` turns the raw token into what the user copies. */
 export function TokenCard({ kind, exists, origin }: { kind: "wallet" | "calendar"; exists: boolean; origin: string }) {
@@ -15,7 +16,7 @@ export function TokenCard({ kind, exists, origin }: { kind: "wallet" | "calendar
           <p className="text-sm text-ink-2">
             {kind === "calendar" ? "Tu dirección de calendario" : "Tu token"}. Cópialo ahora: no se vuelve a mostrar.
           </p>
-          <code className="block select-all break-all rounded-xl border border-line bg-surface/60 p-3 text-sm">{value}</code>
+          <CopyField value={value} />
         </>
       ) : (
         <p className="text-sm text-ink-3">{exists ? "Ya hay uno activo. Si generas otro, el anterior deja de funcionar." : "Todavía no has generado uno."}</p>

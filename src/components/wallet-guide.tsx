@@ -1,6 +1,7 @@
 import { Carousel } from "./carousel";
 import { CopyField } from "./copy-button";
 import { Icon } from "./icons";
+import { WALLET_SHORTCUT_URL } from "@/lib/brand";
 
 /*
  * The Apple Wallet setup (iOS 26) as a carousel of steps. Each step has a drawing of the iPhone screen
@@ -90,15 +91,13 @@ function Trigger() {
   );
 }
 
-export function WalletGuide({ origin }: { origin: string }) {
+/** The shortcut built by hand, step by step (folded under the quick setup). */
+function ManualSteps({ origin }: { origin: string }) {
   const url = `${origin}/api/wallet`;
   const total = 9;
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="display text-xl">Cómo configurarlo</h3>
-        <p className="text-xs text-ink-3">{total} pasos · desliza</p>
-      </div>
+      <p className="text-xs text-ink-3">{total} pasos · desliza</p>
       <Carousel label="Pasos para configurar Apple Wallet">
         <Step
           n={1}
@@ -323,6 +322,63 @@ export function WalletGuide({ origin }: { origin: string }) {
         Solo registra pagos con Apple Pay (iPhone o Apple Watch), no con la tarjeta física. Los pasos son de iOS 26. En iOS 17 y 18 se crea desde la pestaña{" "}
         <strong className="text-ink-2">Automatización</strong> con «Transacción» y hay que activar «Ejecutar inmediatamente»; lo demás es igual.
       </p>
+    </div>
+  );
+}
+
+/** One step of the quick setup: number, title and what to do. */
+function Quick({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+  return (
+    <li className="flex gap-3">
+      <span className="fab flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold">{n}</span>
+      <div className="flex min-w-0 flex-col gap-1.5 pt-1 text-sm text-ink-2">
+        <h4 className="font-semibold leading-tight text-ink">{title}</h4>
+        {children}
+      </div>
+    </li>
+  );
+}
+
+export function WalletGuide({ origin }: { origin: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="display text-xl">Cómo configurarlo</h3>
+        <p className="text-xs text-ink-3">4 pasos · desde el iPhone</p>
+      </div>
+      <ol className="flex flex-col gap-4" aria-label="Configurar Apple Wallet">
+        <Quick n={1} title="Genera y copia tu token">
+          <p>
+            Arriba en esta sección toca <strong className="text-ink">«Generar»</strong> y copia el token. Solo se muestra una vez; si lo pierdes, genera otro.
+          </p>
+        </Quick>
+        <Quick n={2} title="Instala el atajo">
+          <p>
+            Ábrelo en el iPhone y toca <strong className="text-ink">«Agregar atajo»</strong>. Ya trae la dirección de Guaca, los datos del pago y el aviso.
+          </p>
+          <a className="btn-soft self-start" href={WALLET_SHORTCUT_URL} target="_blank" rel="noopener noreferrer" data-shortcut>
+            Instalar atajo
+          </a>
+        </Quick>
+        <Quick n={3} title="Pega tu token en el atajo">
+          <p>
+            En <strong className="text-ink">Atajos</strong> abre el atajo de Guaca. En <strong className="text-ink">Encabezados</strong>, toca el texto de{" "}
+            <code>Authorization</code> (dice <code>Bearer</code>) y pega tu token justo después del espacio.
+          </p>
+        </Quick>
+        <Quick n={4} title="Paga y vincula la tarjeta">
+          <p>
+            El atajo se activa solo al pagar con Apple Pay; si iOS te pregunta, déjalo activo. La <strong className="text-ink">primera vez</strong> con cada tarjeta, el pago
+            llega a <strong className="text-ink">«Por revisar»</strong> en Movimientos: elige la cuenta, regístralo y la tarjeta queda vinculada.
+          </p>
+        </Quick>
+      </ol>
+      <details className="text-sm">
+        <summary className="cursor-pointer font-medium text-brand">¿Prefieres armarlo a mano? Ver los 9 pasos</summary>
+        <div className="mt-3">
+          <ManualSteps origin={origin} />
+        </div>
+      </details>
     </div>
   );
 }
