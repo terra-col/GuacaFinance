@@ -20,5 +20,8 @@ export const ICON_VERSION = 3;
  */
 export const WALLET_SHORTCUT_URL = "https://www.icloud.com/shortcuts/1d44dcc00f274ab8895f684f02b801f3";
 
-/** The Wallet video tutorial, shown in a sheet from the guide. null hides the button until the video is ready. */
-export const WALLET_VIDEO_URL: string | null = "/videos/guaca-wallet.mp4";
+/**
+ * The Wallet video tutorial, shown in a sheet from the guide. null hides the button until the video is ready.
+ * Phones keep videos they already played: a new version goes in a new file name (-v3, -v4…), never over the old one.
+ */
+export const WALLET_VIDEO_URL: string | null = "/videos/guaca-wallet-v2.mp4";
