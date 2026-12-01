@@ -3,7 +3,7 @@ import { CopyField } from "./copy-button";
 import { Icon } from "./icons";
 
 /*
- * The Apple Wallet setup as a carousel of steps. Each step has a drawing of the iPhone screen
+ * The Apple Wallet setup (iOS 26) as a carousel of steps. Each step has a drawing of the iPhone screen
  * (simplified, in the app's colours, so it reads in both themes and does not age with every iOS
  * release) with what to tap highlighted, and the values to copy where they are needed.
  */
@@ -55,20 +55,6 @@ function Variable({ children }: { children: React.ReactNode }) {
   return <span className="rounded-md bg-brand/15 px-1.5 py-0.5 font-semibold text-brand">{children}</span>;
 }
 
-/** A tab bar at the bottom of the phone, with the chosen tab highlighted. */
-function Tabs({ items, on }: { items: string[]; on: number }) {
-  return (
-    <div className="mt-auto grid grid-cols-[1fr_1.7fr_1fr] gap-1 border-t border-line pt-1.5 text-center text-[9px]">
-      {items.map((t, i) => (
-        <span key={t} className={`relative rounded-md py-1 ${i === on ? "bg-brand/10 font-semibold text-brand ring-2 ring-brand" : "text-ink-3"}`}>
-          {t}
-          {i === on && <Tap />}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 function Step({ n, total, title, children, phone }: { n: number; total: number; title: string; children: React.ReactNode; phone: React.ReactNode }) {
   return (
     <li className="rise flex w-[86%] shrink-0 snap-start flex-col gap-3 rounded-3xl border border-line bg-surface/60 p-4 sm:w-[21rem]" style={{ "--i": n } as React.CSSProperties}>
@@ -87,9 +73,26 @@ function Step({ n, total, title, children, phone }: { n: number; total: number; 
   );
 }
 
+/** A search field of the Shortcuts action list, already typed. */
+function Search({ children }: { children: React.ReactNode }) {
+  return <div className="rounded-lg bg-bg/70 px-2 py-1.5 text-[11px] text-ink-3">Buscar «{children}»</div>;
+}
+
+/** The trigger block every Wallet shortcut starts with. */
+function Trigger() {
+  return (
+    <div className="flex items-center gap-1.5 rounded-lg bg-bg/70 px-2 py-1.5 text-[11px] text-ink">
+      <Icon name="card" className="size-3.5 shrink-0 text-ink-3" strokeWidth={2.2} />
+      <span className="min-w-0 truncate">
+        Al tocar <span className="font-semibold text-brand">cualquier tarjeta</span>
+      </span>
+    </div>
+  );
+}
+
 export function WalletGuide({ origin }: { origin: string }) {
   const url = `${origin}/api/wallet`;
-  const total = 10;
+  const total = 9;
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
@@ -100,116 +103,77 @@ export function WalletGuide({ origin }: { origin: string }) {
         <Step
           n={1}
           total={total}
-          title="Genera tu token en Guaca"
+          title="Crea un atajo nuevo"
           phone={
-            <Phone title="Ajustes">
-              <Row icon="W" label="Apple Wallet" value="Sin token" />
-              <div className="relative self-start rounded-lg bg-brand px-3 py-1 text-[11px] font-semibold text-on-brand ring-2 ring-brand ring-offset-2 ring-offset-surface">
-                Generar
+            <Phone title="Atajos">
+              <div className="grid grid-cols-2 gap-1.5" aria-hidden="true">
+                <span className="h-8 rounded-lg bg-[var(--debt)]/60" />
+                <span className="h-8 rounded-lg bg-[var(--savings)]/60" />
+                <span className="h-8 rounded-lg bg-[var(--warn)]/60" />
+                <span className="h-8 rounded-lg bg-brand/40" />
+              </div>
+              <div className="relative mx-auto mt-auto flex size-8 items-center justify-center rounded-full bg-brand/15 text-lg font-bold text-brand ring-2 ring-brand">
+                +
                 <Tap />
               </div>
-              <p className="text-[10px] text-ink-3">Tu token: k3Jx…9Qa · cópialo ahora</p>
             </Phone>
           }
         >
-          <p>Arriba en esta sección toca «Generar» y copia el token: es la llave que deja al iPhone registrar tus pagos. Solo se muestra una vez; si lo pierdes, genera otro.</p>
+          <p>
+            En el iPhone abre la app <strong className="text-ink">Atajos</strong> y toca <strong className="text-ink">«+»</strong> para crear un atajo nuevo.
+          </p>
         </Step>
 
         <Step
           n={2}
           total={total}
-          title="Abre Atajos → Automatización"
+          title="Elige la automatización de Wallet"
           phone={
-            <Phone title="Automatización">
-              <div className="relative ml-auto -mt-7 flex size-6 items-center justify-center rounded-full bg-brand/15 text-sm font-bold text-brand ring-2 ring-brand">
-                +
-                <Tap />
-              </div>
-              <Row icon="" label="Cuando son las 7:00" tone="bg-[var(--warn)]" />
-              <Row icon="" label="Cuando llego a casa" tone="bg-[var(--savings)]" />
-              <Tabs items={["Atajos", "Automatización", "Galería"]} on={1} />
+            <Phone title="Nuevo atajo" back="Atrás">
+              <Search>Wallet</Search>
+              <p className="pt-1 text-[10px] font-semibold text-ink-3">Automatización</p>
+              <Row icon={<Icon name="card" className="size-3.5" strokeWidth={2.2} />} label="Wallet · al tocar una tarjeta" hi tone="bg-[#16132e]" />
             </Phone>
           }
         >
           <p>
-            En el iPhone abre la app <strong className="text-ink">Atajos</strong>, entra a la pestaña <strong className="text-ink">Automatización</strong> y toca{" "}
-            <strong className="text-ink">«+»</strong> (o «Nueva automatización» si es la primera).
+            Busca <strong className="text-ink">Wallet</strong> y, en la sección <strong className="text-ink">Automatización</strong>, elige la de Wallet que se activa al tocar
+            una tarjeta o pase. Así el atajo corre cada vez que pagas.
           </p>
+          <p className="text-xs text-ink-3">Si tu iPhone está en inglés dice «When I tap a Wallet Card or Pass».</p>
         </Step>
 
         <Step
           n={3}
           total={total}
-          title="Elige «Wallet»"
-          phone={
-            <Phone title="Nueva automatización" back="Cancelar">
-              <Row icon="" label="Hora del día" tone="bg-[var(--warn)]" />
-              <Row icon="" label="Alarma" tone="bg-[var(--debt)]" />
-              <Row icon={<Icon name="card" className="size-3.5" strokeWidth={2.2} />} label="Wallet" hi tone="bg-[#16132e]" />
-              <Row icon="" label="Llegar" tone="bg-[var(--savings)]" />
-            </Phone>
-          }
-        >
-          <p>
-            Busca <strong className="text-ink">Wallet</strong> en la lista. En iOS 17 y 18 se llama <strong className="text-ink">«Transacción»</strong>.
-          </p>
-        </Step>
-
-        <Step
-          n={4}
-          total={total}
-          title="Tarjetas, categorías y sin preguntar"
-          phone={
-            <Phone title="Cuando toco con…" back="Atrás">
-              <Row label="Tarjetas" value="Todas ›" />
-              <Row label="Categorías" value="Todas ›" />
-              <div className="relative flex items-center justify-between rounded-lg bg-bg/70 px-2 py-1.5 text-[11px] ring-2 ring-brand">
-                <span className="text-ink">Ejecutar inmediatamente</span>
-                <span className="flex h-4 w-7 items-center rounded-full bg-[var(--savings)] p-0.5">
-                  <span className="ml-auto size-3 rounded-full bg-white" />
-                </span>
-                <Tap />
-              </div>
-              <span className="mt-auto self-end text-[11px] font-semibold text-brand">Siguiente ›</span>
-            </Phone>
-          }
-        >
-          <p>
-            Elige las tarjetas que quieres registrar (o todas), deja <strong className="text-ink">todas las categorías</strong> y activa{" "}
-            <strong className="text-ink">«Ejecutar inmediatamente»</strong> para que no te pregunte cada vez. Toca «Siguiente».
-          </p>
-        </Step>
-
-        <Step
-          n={5}
-          total={total}
           title="Acción «Obtener contenido de URL»"
           phone={
-            <Phone title="Nuevo atajo en blanco" back="Atrás">
-              <div className="rounded-lg bg-bg/70 px-2 py-1.5 text-[11px] text-ink-3">Buscar «URL»</div>
+            <Phone title="Nuevo atajo" back="Atrás">
+              <Trigger />
+              <Search>URL</Search>
               <Row icon={<Icon name="income" className="size-3.5" strokeWidth={2.2} />} label="Obtener contenido de URL" hi />
-              <Row icon="" label="URL" tone="bg-[var(--savings)]" />
               <Row icon="" label="Expandir URL" tone="bg-ink-3" />
             </Phone>
           }
         >
           <p>
-            Elige <strong className="text-ink">«Nuevo atajo en blanco»</strong>, toca «Agregar acción», busca <strong className="text-ink">URL</strong> y elige{" "}
-            <strong className="text-ink">«Obtener contenido de URL»</strong>.
+            Busca <strong className="text-ink">URL</strong> y elige <strong className="text-ink">«Obtener contenido de URL»</strong>. Toca «URL» en la acción y pega esta
+            dirección:
           </p>
+          <CopyField value={url} />
         </Step>
 
         <Step
-          n={6}
+          n={4}
           total={total}
-          title="Dirección y método POST"
+          title="Método POST"
           phone={
-            <Phone title="Al tocar con Wallet">
+            <Phone title="Nuevo atajo" back="Atrás">
+              <Trigger />
               <div className="flex flex-col gap-1 rounded-lg bg-bg/70 p-2 text-[11px]">
                 <p className="text-ink">
-                  Obtener contenido de <Variable>{origin.replace(/^https?:\/\//, "").slice(0, 16)}…</Variable>
+                  Obtener contenido de <Variable>{origin.replace(/^https?:\/\//, "").slice(0, 16)}…</Variable> <span className="text-brand">⌄</span>
                 </p>
-                <span className="text-[10px] text-ink-3">Mostrar más ⌄</span>
               </div>
               <Row label="Método" value={<span className="font-semibold text-brand">POST</span>} hi />
               <Row label="Encabezados" value="›" />
@@ -217,16 +181,13 @@ export function WalletGuide({ origin }: { origin: string }) {
             </Phone>
           }
         >
-          <p>Toca «URL» en la acción y pega esta dirección:</p>
-          <CopyField value={url} />
           <p>
-            Luego toca <strong className="text-ink">«Mostrar más»</strong> y cambia el <strong className="text-ink">Método</strong> a{" "}
-            <strong className="text-ink">POST</strong>.
+            Toca la flechita de la acción para ver sus opciones y cambia el <strong className="text-ink">Método</strong> a <strong className="text-ink">POST</strong>.
           </p>
         </Step>
 
         <Step
-          n={7}
+          n={5}
           total={total}
           title="Encabezado con tu token"
           phone={
@@ -247,13 +208,14 @@ export function WalletGuide({ origin }: { origin: string }) {
           </p>
           <CopyField value="Authorization" />
           <p>
-            Y en el texto, la palabra <code>Bearer</code>, un espacio y tu token:
+            Ahora vuelve aquí, toca <strong className="text-ink">«Generar»</strong> arriba en esta sección y copia el token: solo se muestra una vez. En el texto del encabezado
+            va la palabra <code>Bearer</code>, un espacio y tu token:
           </p>
           <CopyField value="Bearer " label="Copiar «Bearer »" />
         </Step>
 
         <Step
-          n={8}
+          n={6}
           total={total}
           title="Cuerpo JSON con los datos del pago"
           phone={
@@ -266,48 +228,74 @@ export function WalletGuide({ origin }: { origin: string }) {
           }
         >
           <p>
-            En <strong className="text-ink">Cuerpo de la solicitud</strong> elige <strong className="text-ink">JSON</strong> y agrega tres campos de tipo{" "}
+            En <strong className="text-ink">Cuerpo de la solicitud</strong> deja <strong className="text-ink">JSON</strong> y agrega tres campos de tipo{" "}
             <strong className="text-ink">Texto</strong>:
           </p>
           <ul className="flex flex-col gap-1 text-xs">
             <li>
-              <code>card</code> → toca el valor, elige <Variable>Entrada del atajo</Variable> y luego «Tarjeta o pase»
+              <code>card</code> → toca el valor, elige «Seleccionar variable» y luego <Variable>Transacción</Variable>; toca esa variable y elige «Tarjeta o pase»
             </li>
             <li>
-              <code>merchant</code> → «Comercio»
+              <code>merchant</code> → lo mismo, con «Comercio»
             </li>
             <li>
-              <code>amount</code> → «Importe»
+              <code>amount</code> → lo mismo, con «Importe»
             </li>
           </ul>
           <p className="text-xs text-ink-3">Los nombres van en minúscula, exactamente así.</p>
         </Step>
 
         <Step
-          n={9}
+          n={7}
+          total={total}
+          title="Ponle nombre"
+          phone={
+            <Phone title="Renombrar">
+              <div className="relative rounded-lg bg-bg/70 px-2 py-1.5 text-[11px] font-semibold text-ink ring-2 ring-brand">
+                Guaca Wallet
+                <Tap />
+              </div>
+              <Trigger />
+              <Row icon={<Icon name="income" className="size-3.5" strokeWidth={2.2} />} label="Obtener contenido de URL" />
+            </Phone>
+          }
+        >
+          <p>
+            Toca el nombre arriba («Nuevo atajo»), elige <strong className="text-ink">«Renombrar»</strong> y escribe, por ejemplo, <strong className="text-ink">Guaca Wallet</strong>.
+          </p>
+        </Step>
+
+        <Step
+          n={8}
           total={total}
           title="Un aviso al pagar (opcional)"
           phone={
-            <Phone title="Pantalla bloqueada">
-              <div className="relative mt-4 flex gap-2 rounded-xl bg-bg/90 p-2 shadow ring-2 ring-brand">
+            <Phone title="Guaca Wallet">
+              <Row label="Mostrar notificación" value={<Variable>message</Variable>} hi />
+              <div className="flex flex-col gap-1 rounded-lg bg-bg/70 p-2 text-[11px]">
+                <span className="flex justify-between text-ink">
+                  Tipo <span className="font-semibold text-brand">Diccionario</span>
+                </span>
+                <span className="flex justify-between text-ink">
+                  Clave <code className="font-semibold">message</code>
+                </span>
+              </div>
+              <div className="relative mt-2 flex gap-2 rounded-xl bg-bg/90 p-2 shadow">
                 <span className="fab flex size-6 shrink-0 items-center justify-center rounded-md text-[10px] font-bold">G</span>
-                <div className="min-w-0 text-[10px] leading-snug">
-                  <p className="font-semibold text-ink">Atajos</p>
-                  <p className="text-ink-2">Registrado: $ 85.000 en Éxito</p>
-                </div>
-                <Tap />
+                <p className="min-w-0 text-[10px] leading-snug text-ink-2">Registrado: $ 85.000 en Éxito</p>
               </div>
             </Phone>
           }
         >
           <p>
-            Para ver qué se registró, agrega <strong className="text-ink">«Obtener valor del diccionario»</strong> con la clave <code>message</code> y después{" "}
-            <strong className="text-ink">«Mostrar notificación»</strong> con ese valor. Dirá, por ejemplo, «Registrado: $ 85.000 en Éxito».
+            Agrega <strong className="text-ink">«Mostrar notificación»</strong>. En su texto queda el resultado de la URL: tócalo, cambia el{" "}
+            <strong className="text-ink">Tipo</strong> a <strong className="text-ink">Diccionario</strong> y en la clave escribe <code>message</code>.
           </p>
+          <p>Al pagar verás, por ejemplo, «Registrado: $ 85.000 en Éxito» o «Quedó por revisar en Movimientos».</p>
         </Step>
 
         <Step
-          n={10}
+          n={9}
           total={total}
           title="Paga y vincula la tarjeta"
           phone={
@@ -331,7 +319,10 @@ export function WalletGuide({ origin }: { origin: string }) {
           <p>Desde ahí, los pagos con esa tarjeta entran solos. La verás arriba, en «Tarjetas vinculadas».</p>
         </Step>
       </Carousel>
-      <p className="text-xs text-ink-3">Solo registra pagos con Apple Pay (iPhone o Apple Watch), no con la tarjeta física. Las pantallas pueden variar un poco según tu versión de iOS.</p>
+      <p className="text-xs text-ink-3">
+        Solo registra pagos con Apple Pay (iPhone o Apple Watch), no con la tarjeta física. Los pasos son de iOS 26. En iOS 17 y 18 se crea desde la pestaña{" "}
+        <strong className="text-ink-2">Automatización</strong> con «Transacción» y hay que activar «Ejecutar inmediatamente»; lo demás es igual.
+      </p>
     </div>
   );
 }

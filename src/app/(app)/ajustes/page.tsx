@@ -97,7 +97,7 @@ export default async function SettingsPage() {
             {linked.length > 0 && <p className="text-xs text-ink-3">{linked.length} {linked.length === 1 ? "tarjeta" : "tarjetas"}</p>}
           </div>
           {linked.length === 0 ? (
-            <p className="text-sm text-ink-3">Todavía ninguna. Cada tarjeta se vincula sola con su primer pago con Apple Pay (paso 10).</p>
+            <p className="text-sm text-ink-3">Todavía ninguna. Cada tarjeta se vincula sola con su primer pago con Apple Pay (paso 9).</p>
           ) : (
             <ul className="divide-y divide-line">
               {linked.map((a) => (
