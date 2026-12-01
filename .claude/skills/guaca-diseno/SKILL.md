@@ -112,6 +112,7 @@ Solo se animan posición, tamaño y transparencia. Ninguna animación bloquea, y
   | Banner `g-banner` | Algo de esta pantalla | Hasta resolverlo |
   | Toast `g-toast` | Justo después de guardar, mover o borrar | 4 s |
   | Pregunta | Antes de algo que no se deshace | Hasta responder |
+  | Novedad (hoja) | Algo nuevo que le sirve a esa persona (ej. `WalletPromo`) | Una sola vez; nunca encima de otra hoja |
 
   Máximo un push al día que no sea un vencimiento, entre las 8:00 y las 20:00. Título de hasta 40 caracteres y texto de hasta 90. Sin montos en la pantalla bloqueada salvo que la persona lo active.
 - **Correos:**
@@ -124,6 +125,11 @@ Solo se animan posición, tamaño y transparencia. Ninguna animación bloquea, y
   - Márgenes de 80 px en 1080. Fondos noche, crema o barro.
   - En historias no va nada en los 250 px de arriba ni en los 340 de abajo.
   - Cifras inventadas y marcadas como ejemplo.
+- **Videos tutoriales:**
+  - Vertical 1080 × 1920: encabezado con el logo y «Paso n de N», el celular al centro, etiqueta uchuva sobre lo que se toca (con el nombre en inglés debajo) y subtítulos en caja café con la palabra que suena en oro.
+  - Voz Paloma a +2 % y +4 % de tono; lo que pronuncia mal se escribe como suena solo en su guion (Authorization → «Ozorizéishon»). Sin «¡Listo!» suelto.
+  - Tokens tapados con «Bearer ••••••», no solo desenfocados. Cada versión nueva del video en la app va con otro nombre de archivo.
+- **Ícono:** en el escritorio, «guaca» café sobre crema con la moneda de oro (`GuacaAppIcon`); en la pestaña del navegador, la vasija sola.
 
 ## Cómo trabajar
 
