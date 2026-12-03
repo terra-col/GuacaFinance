@@ -12,6 +12,7 @@ import { incomeChecklist, monthPlan, planSpending } from "@/lib/budget";
 import { profileName } from "@/lib/brand";
 import { loadData } from "@/lib/data";
 import { balanceAt, balanceByCurrency, byDue, daysBetween, formatCOP, isDebt, monthName, monthlyChecklist, monthlySeries, relativeDay, spendingByCategory, totals } from "@/lib/finance";
+import { withCardEstimates } from "@/lib/card-cycle";
 import { goalChecklist } from "@/lib/goals";
 import { SharedSummary } from "@/components/shared-summary";
 import { loadPending, pendingCount } from "@/lib/pending";
@@ -61,7 +62,7 @@ function greetingLine(today: string) {
 }
 
 async function Dashboard({ searchParams }: Props) {
-  const { supabase, accounts, txs, flows, position, shared, bills, inbox, incomes, budgets, skips, planned, planReady, goals, deposits, house, houseNow, houseNext, user, rates, main, today } = await loadData();
+  const { supabase, accounts, txs, flows, position, shared, bills, inbox, incomes, budgets, skips, planned, planReady, goals, deposits, house, houseNow, houseNext, user, rates, main, today, purchases } = await loadData();
   const addNow = (await searchParams).nueva === "1";
   const name = profileName(user);
   const invitations = pendingCount(await loadPending(supabase, shared, user.id));
@@ -107,7 +108,7 @@ async function Dashboard({ searchParams }: Props) {
   const debts = accounts.filter(isDebt);
 
   const month = today.slice(0, 7);
-  const checklist = [...monthlyChecklist(accounts, bills, txs, month, today, skips, planned), ...houseNow, ...goalChecklist(goals, deposits, month, today, skips)]
+  const checklist = [...withCardEstimates(monthlyChecklist(accounts, bills, txs, month, today, skips, planned), accounts, txs, purchases, today), ...houseNow, ...goalChecklist(goals, deposits, month, today, skips)]
     .sort(byDue)
     .filter((i) => !i.skipped);
   const paid = checklist.filter((i) => i.paid).length;
@@ -290,7 +291,10 @@ async function Dashboard({ searchParams }: Props) {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{item.name}</p>
-                      <p className={`text-sm ${late ? "font-medium text-ink" : "text-ink-3"}`}>{days === null ? "Sin día de pago" : relativeDay(days)}</p>
+                      <p className={`text-sm ${late ? "font-medium text-ink" : "text-ink-3"}`}>
+                        {days === null ? "Sin día de pago" : relativeDay(days)}
+                        {item.estimate && " · con compras, aprox."}
+                      </p>
                     </div>
                     <p className="num shrink-0 text-sm font-medium">{item.expected ? formatCOP(item.expected) : "Variable"}</p>
                   </li>

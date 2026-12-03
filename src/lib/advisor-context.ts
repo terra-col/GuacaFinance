@@ -4,6 +4,7 @@ import { advise } from "./advice.ts";
 import { formatForeign, type Foreign } from "./currency.ts";
 import { budgetViews, incomeChecklist, incomeSchedule, monthPlan, planSpending, type Budget, type Income } from "./budget.ts";
 import { debtView } from "./debts.ts";
+import { withCardEstimates } from "./card-cycle.ts";
 import {
   KIND_LABEL,
   balanceAt,
@@ -164,7 +165,7 @@ export function advisorContext({ accounts, txs, bills, goals, deposits, incomes 
     for (const k of monthSkips) lines.push(`- ${names[k.item_id] ?? "ítem"}${k.note ? `: ${k.note}` : ""}`);
   }
   if (incomes.length) {
-    const plan = monthPlan(incomeChecklist(incomes, txs, current, today, skips, planned), [...monthlyChecklist(accounts, bills, txs, current, today, skips, planned), ...houseNow, ...goalChecklist(goals, deposits, current, today, skips)], budgets, planSpending(txs, flows, accounts, current, shared?.links, house));
+    const plan = monthPlan(incomeChecklist(incomes, txs, current, today, skips, planned), [...withCardEstimates(monthlyChecklist(accounts, bills, txs, current, today, skips, planned), accounts, txs, purchases, today), ...houseNow, ...goalChecklist(goals, deposits, current, today, skips)], budgets, planSpending(txs, flows, accounts, current, shared?.links, house));
     lines.push(
       `\nReparto del mes (calculado por la app): ingresos ${formatCOP(plan.income)} − obligaciones ${formatCOP(plan.obligations)}${plan.unknownObligations ? ` (+${plan.unknownObligations} de valor variable)` : ""} − presupuestos ${formatCOP(plan.budgets)}${plan.overBudget ? ` (${formatCOP(plan.overBudget)} sobre los topes)` : ""}${plan.outside ? ` − gastos fuera de presupuesto ${formatCOP(plan.outside)}` : ""} = ${plan.free >= 0 ? "libre" : "faltante"} ${formatCOP(Math.abs(plan.free))}.`,
     );

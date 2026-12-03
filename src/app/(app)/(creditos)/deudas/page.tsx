@@ -14,6 +14,8 @@ import { cardColor } from "@/lib/banks";
 import { loadData } from "@/lib/data";
 import { HEAD_BUTTON, SectionHead } from "@/components/section-head";
 import { debtView, payFirst, type DebtView } from "@/lib/debts";
+import { cardNow, type CardNow } from "@/lib/card-cycle";
+import { CardSinceCutRow } from "@/components/card-since-cut";
 import { formatCOP, formatDate, isDebt, relativeDay, shelfOrder } from "@/lib/finance";
 
 // Debts slide sideways on every screen, like the account cards: almost one per view on
@@ -33,11 +35,14 @@ function DebtModule({
   view,
   first,
   installments,
+  now,
 }: {
   view: DebtView;
   first: boolean;
   /** Cards: their purchases in instalments still running. */
   installments?: ReturnType<typeof purchasesSummary>;
+  /** Cards: what was bought since the cut and the next payment. */
+  now?: CardNow;
 }) {
   const { account } = view;
   const owed = Math.max(0, view.balance);
@@ -111,6 +116,8 @@ function DebtModule({
             para ver el porcentaje de uso.
           </p>
         ))}
+
+      {account.kind === "credit_card" && now && <CardSinceCutRow now={now} accountId={account.id} />}
 
       {account.kind === "credit_card" && installments && installments.active > 0 && (
         <Link
@@ -224,7 +231,7 @@ export default async function DebtsPage({
 }: {
   searchParams: Promise<{ nueva?: string }>;
 }) {
-  const { accounts, txs, today, purchases } = await loadData();
+  const { accounts, txs, today, purchases, bills } = await loadData();
   const installmentsOf = (account: DebtView["account"]) =>
     purchasesSummary(
       purchases
@@ -370,7 +377,7 @@ export default async function DebtsPage({
               slideClass={DEBT_SLIDE}
               items={cards.map((v) => ({
                 id: v.account.id,
-                node: <DebtModule view={v} first={v.account.id === first} installments={installmentsOf(v.account)} />,
+                node: <DebtModule view={v} first={v.account.id === first} installments={installmentsOf(v.account)} now={cardNow(v.account, txs, purchases, bills, today)} />,
               }))}
               tail={
                 <li className={`flex min-h-40 ${DEBT_SLIDE}`}>

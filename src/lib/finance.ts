@@ -2,6 +2,7 @@
 // Dates are 'YYYY-MM-DD' strings throughout to stay clear of timezone shifts.
 import { assign, datesIn, nextDates, type Every, type Schedule } from "./recurrence.ts";
 import type { HouseReceipt } from "./house.ts";
+import type { CardEstimate } from "./card-cycle.ts";
 
 export type AccountKind = "savings" | "cash" | "credit_card" | "loan";
 /** «transfer» (migration 0031): between one's own savings or cash, maybe changing currency. */
@@ -661,6 +662,8 @@ export interface ChecklistItem {
   arrives?: { months: number[] | null; once: string | null };
   /** A one-time payment rather than a fixed one. */
   once?: boolean;
+  /** A card's fixed payment plus what was bought since its cut (card-cycle.ts): `expected` is that sum. */
+  estimate?: CardEstimate;
   /** In another currency: paying it asks the rate of the day (unless a value in pesos was set for the month). */
   foreign?: ForeignValue;
   /** Enough to record the payment in one tap; null when the amount or the account must be asked. */

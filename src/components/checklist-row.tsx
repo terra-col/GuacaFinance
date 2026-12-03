@@ -28,6 +28,8 @@ interface Props {
 
 const CONFETTI = ["var(--savings)", "var(--brand)", "var(--debt-2)", "var(--savings-2)", "var(--brand-2)", "var(--warn)"];
 const UNDO_MS = 6000;
+/** «15 nov», without the year. */
+const shortDay = (date: string) => formatDate(date).slice(0, -5);
 
 function buzz() {
   try {
@@ -262,7 +264,8 @@ function OwnRow({ item, month, today, editable, accounts, canPlan = false }: Pro
     if (!editable || pending) return;
     if (skipped) return setPanel(panel === "unskip" ? "none" : "unskip");
     if (paid) return setPanel(panel === "edit" ? "none" : "edit");
-    if (item.quick) return quickPay();
+    // A card's payment with its purchases is approximate: the form opens to confirm the value.
+    if (item.quick && !item.estimate) return quickPay();
     setPanel(panel === "form" ? "none" : "form");
   }
 
@@ -350,6 +353,12 @@ function OwnRow({ item, month, today, editable, accounts, canPlan = false }: Pro
             {item.foreign?.original && !paid && !item.planned && <span className="text-ink-3"> · {formatForeign(item.foreign.original, item.foreign.currency)}</span>}
             {item.planned && !paid && !skipped && <span className="text-ink-3"> · valor de {monthName(month)}</span>}
           </p>
+          {item.estimate && !paid && !skipped && (
+            <p className="text-xs text-ink-3">
+              <span className="num">{formatCOP(item.estimate.fixed)} fijo</span> + <span className="num">{formatCOP(item.estimate.spent)} en compras</span> ·{" "}
+              {item.estimate.open ? `corta el ${shortDay(item.estimate.to)}` : `cortó el ${shortDay(item.estimate.to)}`}
+            </p>
+          )}
         </button>
 
         <div className="shrink-0 text-right">
@@ -357,6 +366,7 @@ function OwnRow({ item, month, today, editable, accounts, canPlan = false }: Pro
             {income && (paid || item.expected) ? "+" : ""}
             {paid ? formatCOP(item.paidAmount || item.expected || 0) : item.expected ? formatCOP(item.expected) : "Variable"}
           </p>
+          {item.estimate && !paid && !skipped && <p className="text-xs text-ink-3">aprox.</p>}
           {editable && undoable && paid && (
             <button type="button" onClick={unpay} className="rise text-xs font-semibold text-brand">
               Deshacer

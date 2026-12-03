@@ -13,6 +13,7 @@ import { MonthPlanCard } from "@/components/month-plan";
 import { incomeChecklist, incomeRow, monthPlan, nextIncomeDate, planSpending } from "@/lib/budget";
 import { loadData } from "@/lib/data";
 import { byDue, currentBills, favoriteFirst, formatCOP, monthName, monthlyChecklist, nextBillDate, pendingFirst, rowKey, shiftMonth } from "@/lib/finance";
+import { withCardEstimates } from "@/lib/card-cycle";
 import { isFrequent } from "@/lib/recurrence";
 import { ScheduledList, type ScheduledRow } from "@/components/scheduled-list";
 import { goalChecklist } from "@/lib/goals";
@@ -33,7 +34,7 @@ function Chevron({ dir }: { dir: "left" | "right" }) {
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ mes?: string; vista?: string }> }) {
-  const { accounts, txs, flows, bills, incomes, budgets, skips, planned, plannedReady, main, planReady, goals, deposits, shared, house, user, today } = await loadData();
+  const { accounts, txs, flows, bills, incomes, budgets, skips, planned, plannedReady, main, planReady, goals, deposits, shared, house, user, today, purchases } = await loadData();
   const current = today.slice(0, 7);
   const { mes: asked, vista } = await searchParams;
   const view: PaymentsView = vista === "calendario" ? "calendario" : "lista";
@@ -57,7 +58,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
 
   // Bills, card and loan payments, the monthly saving of goals with a plan, and what of the houses is one's own.
   const items = [
-    ...monthlyChecklist(accounts, bills, txs, month, today, skips, planned),
+    ...withCardEstimates(monthlyChecklist(accounts, bills, txs, month, today, skips, planned), accounts, txs, purchases, today),
     ...houseChecklist(house, shared, user.id, month, today),
     ...goalChecklist(goals, deposits, month, today, skips),
   ].sort(byDue);

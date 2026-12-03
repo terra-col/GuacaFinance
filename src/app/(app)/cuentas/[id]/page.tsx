@@ -5,6 +5,8 @@ import { BalanceChart } from "@/components/balance-chart";
 import { TxList } from "@/components/tx-list";
 import { loadData } from "@/lib/data";
 import { CardPurchases } from "@/components/card-purchases";
+import { CardSinceCut } from "@/components/card-since-cut";
+import { cardNow } from "@/lib/card-cycle";
 import { DebtTags, InstallmentMeter } from "@/components/installment-meter";
 import { debtView } from "@/lib/debts";
 import { accountForeign, balanceAt, nativeBalance, formatCOP, formatDate, isDebt, monthLabel, monthlySeries, nextDueDate, relativeDay, daysBetween } from "@/lib/finance";
@@ -13,7 +15,7 @@ import { sharedMarks } from "@/lib/shared";
 
 export default async function AccountPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { accounts, txs, shared, user, today, purchases, purchasesReady } = await loadData();
+  const { accounts, txs, shared, user, today, purchases, purchasesReady, bills } = await loadData();
   const account = accounts.find((a) => a.id === id);
   if (!account) notFound();
   const view = isDebt(account) ? debtView(account, txs, today) : null;
@@ -102,6 +104,7 @@ export default async function AccountPage({ params }: { params: Promise<{ id: st
       {account.kind === "credit_card" && (
         <>
           <DebtTags rateType={account.rate_type} rateReference={account.rate_reference} refinanced={account.refinanced} />
+          <CardSinceCut now={cardNow(account, txs, purchases, bills, today)} accountId={account.id} hasDueDay={Boolean(account.due_day)} />
           <CardPurchases accountId={account.id} views={purchaseViews} ready={purchasesReady} />
         </>
       )}
