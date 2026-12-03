@@ -541,7 +541,7 @@ function OwnRow({ item, month, today, editable, accounts, canPlan = false }: Pro
                 e.preventDefault();
                 editRecurring(new FormData(e.currentTarget));
               }}
-              className="mt-3 grid gap-3 rounded-2xl bg-brand/8 p-3 sm:ml-14 sm:grid-cols-[2fr_1.4fr_0.8fr] sm:items-end"
+              className="mt-3 grid gap-3 rounded-2xl bg-brand/8 p-3 sm:ml-14 sm:grid-cols-[2fr_1.4fr_0.8fr] sm:items-start"
             >
               <input type="hidden" name="type" value={item.type} />
               <input type="hidden" name="id" value={item.id} />
@@ -566,7 +566,7 @@ function OwnRow({ item, month, today, editable, accounts, canPlan = false }: Pro
                 </label>
               )}
               {item.every ? (
-                <p className="text-xs text-ink-3">Los días y cada cuánto se cambian en Programados.</p>
+                <p className="text-xs text-ink-3 sm:pt-7">Los días y cada cuánto se cambian en Programados.</p>
               ) : (
                 <label className="field">
                   Día del mes

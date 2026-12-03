@@ -62,7 +62,11 @@ export default async function AccountPage({ params }: { params: Promise<{ id: st
           ‹ {debt ? "Créditos" : "Inicio"}
         </Link>
         <h1 className="sr-only">{account.name}</h1>
-        <AccountHero account={account} balance={balance} native={accountForeign(account) ? nativeBalance(account, txs) : null} debt={debt} today={today} movements={own.length} />
+        <AccountHero account={account} balance={balance} native={accountForeign(account) ? nativeBalance(account, txs) : null} debt={debt}
+          today={today}
+          movements={own.length}
+          aside={account.kind === "credit_card" ? <CardSinceCut now={cardNow(account, txs, purchases, bills, today)} accountId={account.id} hasDueDay={Boolean(account.due_day)} /> : undefined}
+        />
       </div>
 
       {account.kind === "loan" && (
@@ -104,7 +108,6 @@ export default async function AccountPage({ params }: { params: Promise<{ id: st
       {account.kind === "credit_card" && (
         <>
           <DebtTags rateType={account.rate_type} rateReference={account.rate_reference} refinanced={account.refinanced} />
-          <CardSinceCut now={cardNow(account, txs, purchases, bills, today)} accountId={account.id} hasDueDay={Boolean(account.due_day)} />
           <CardPurchases accountId={account.id} views={purchaseViews} ready={purchasesReady} />
         </>
       )}

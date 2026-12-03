@@ -58,6 +58,7 @@ export function AccountHero({
   debt,
   today,
   movements,
+  aside,
 }: {
   account: Account;
   balance: number;
@@ -67,6 +68,8 @@ export function AccountHero({
   today: string;
   /** How many movements deleting the account would remove. */
   movements: number;
+  /** Beside the card on wide screens (a card's «Desde el corte»); on phones, after it and its panels. */
+  aside?: React.ReactNode;
 }) {
   const [mode, setMode] = useState<Mode | null>(null);
   const code = accountForeign(account);
@@ -366,7 +369,9 @@ export function AccountHero({
   );
 
   return (
-    <div id="editar" className="flex scroll-mt-4 flex-col gap-3">
+    <div id="editar" className={`flex scroll-mt-4 flex-col gap-3 ${aside ? "lg:grid lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:items-start lg:gap-x-6" : ""}`}>
+      {aside && <div className="order-last lg:order-none lg:col-start-2 lg:row-start-1">{aside}</div>}
+      <div className="flex flex-col gap-3 lg:col-start-1">
       {/* While personalising, the card is the preview and the drop target; its logo spot opens the file picker. */}
       <div
         className={`relative w-full max-w-md rounded-3xl transition ${dragging ? "scale-[1.02] ring-4 ring-brand" : ""}`}
@@ -474,16 +479,17 @@ export function AccountHero({
           </details>
         </>
       )}
+      </div>
 
       {mode === "look" && (
-        <div className="card rise flex flex-col gap-5">
+        <div className="card rise flex flex-col gap-5 lg:col-span-2">
           {panelTitle("Personalizar", `Cómo se ve ${noun}. Los cambios se ven en la tarjeta mientras editas.`)}
           {form}
         </div>
       )}
 
       {mode === "data" && (
-        <div className="card rise flex flex-col gap-5">
+        <div className="card rise flex flex-col gap-5 lg:col-span-2">
           {panelTitle(debt ? "Datos" : "Saldo", debt ? `Los números de ${noun}: con ellos se calculan intereses, cupo y cuotas.` : "Cuadra el saldo con lo que ves en el banco.")}
           {/* A debt's balance is one more field of the form; savings and cash have only the balance form. */}
           {debt ? (
