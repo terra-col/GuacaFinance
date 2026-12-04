@@ -63,6 +63,14 @@ Para ver cómo se ven, abre `design/kit/preview.html`.
   - Plus Jakarta Sans: texto (cuerpo 15, detalle 13, botón 15 en 700, pestaña 11 en 600).
 - **Barra del celular:** vidrio en los dos temas y burbuja detrás de la pestaña abierta (`g-bubble` con `--at`). El «+» mide 68 px y va en la muesca. Las pestañas son Inicio, Movim., Pagos y Créditos y metas.
 - **Vistas de una pantalla:** la píldora `g-segmented` (de 2 a 4 opciones), nunca pestañas sueltas.
+- **Campos:**
+  - En el kit, `g-input`, y un selector envuelto en `g-select` con el ícono `chevronDown`. En la app, la clase `input`.
+  - Letra de 16 px como mínimo, porque si es menor el iPhone hace zoom al tocar el campo.
+  - Todos los campos de una hoja tienen la misma altura: `min-height: calc(1.5em + 1.25rem + 2px)`.
+  - Fecha y selectores no usan el estilo de Safari, que ignora el relleno y la altura y corta el texto. Llevan `appearance: none`.
+  - En el computador, los selectores son `SelectField` (la lista propia de Guaca). En pantallas táctiles, `SelectField` usa `.native-select`: el campo con nuestro estilo y la flecha `Chevron`, y al tocarlo abre la ruleta del sistema.
+  - Un texto largo termina en «…», nunca cortado a la mitad.
+  - Nunca un `<select>` suelto.
 
 ## Movimiento
 
@@ -139,5 +147,6 @@ Solo se animan posición, tamaño y transparencia. Ninguna animación bloquea, y
 4. Antes de dar por terminado:
    - Mira el resultado renderizado en 390 px y en 1280 px, de día y de noche.
    - Revisa el contraste, las zonas táctiles, que no haya emojis, que las cifras no se partan y que los datos sean inventados.
+   - Prueba cada formulario con el toque activado, como en el celular. En pantallas táctiles la app cambia a los controles nativos, y ahí es donde se cortan los textos de campos y selectores.
    - Comprueba que con movimiento reducido no se mueva nada.
 5. Las capturas con datos reales nunca van al repositorio.

@@ -37,6 +37,8 @@ export const ICONS = {
   close: "M6 6l12 12M18 6L6 18",
   chevronLeft: "M15 5l-7 7 7 7",
   chevronRight: "M9 5l7 7-7 7",
+  // The arrow of a select (.g-select).
+  chevronDown: "M5 9l7 7 7-7",
   arrowUp: "M12 19V5M5 12l7-7 7 7",
 } as const;
 

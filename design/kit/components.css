@@ -133,6 +133,49 @@
   outline-offset: 2px;
 }
 
+/* ---- Fields: text, date and select, all the same height ----
+   16 px at least, or the iPhone zooms in. Date and select drop Safari's own look: it ignores
+   the padding and the height and clips the text. A select is wrapped in .g-select with the
+   chevron icon on top. */
+.g-input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--g-control-h);
+  padding: 10px 14px;
+  border-radius: var(--g-radius-m);
+  border: 1px solid var(--g-ink-3);
+  background: var(--g-chip);
+  color: var(--g-ink);
+  font: var(--g-text-body);
+  font-size: max(1rem, 16px);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.g-input:focus-visible {
+  outline: none;
+  border-color: var(--g-action-solid);
+  box-shadow: 0 0 0 2px var(--g-action-soft);
+}
+.g-select {
+  position: relative;
+  display: flex;
+}
+.g-select > select {
+  padding-right: 44px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.g-select > .g-icon {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  translate: 0 -50%;
+  pointer-events: none;
+  color: var(--g-ink-3);
+}
+
 /* ---- Chips (filters) and status pills ---- */
 .g-chip {
   display: inline-flex;
