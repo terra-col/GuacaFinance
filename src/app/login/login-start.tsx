@@ -6,7 +6,7 @@ import { LoginForm } from "./login-form";
 
 /**
  * The first screen of the guided start, the first time a device opens Guaca: what it is in two lines,
- * then «Crear mi guaca» (Paso 1 de 2) or «Ya tengo cuenta».
+ * then «Crear mi guaca» (Paso 1 de 4) or «Ya tengo cuenta».
  */
 export function LoginStart({ welcome, startWithSignup, phoneLogin }: { welcome: boolean; startWithSignup: boolean; phoneLogin: boolean }) {
   const [step, setStep] = useState<"welcome" | "login" | "signup">(welcome ? "welcome" : startWithSignup ? "signup" : "login");

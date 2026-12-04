@@ -96,12 +96,14 @@
   --g-ink-2: #55392d;
   --g-ink-3: #75584b;
 
-  --g-action: linear-gradient(135deg, #ffb23e, #f06a1f);
-  --g-action-solid: #f06a1f;
+  /* Uchuva tono sobre tono: light from above, within one orange. */
+  --g-action: linear-gradient(180deg, #f8a04a, #ee7b2c);
+  --g-action-solid: #ee7b2c;
+  --g-plus: linear-gradient(180deg, #f9ab56, #ee7b2c);
   --g-on-action: #2a1100;
   --g-action-ink: #9a4300;
-  --g-action-soft: rgb(240 106 31 / 0.14);
-  --g-action-line: rgb(240 106 31 / 0.4);
+  --g-action-soft: rgb(238 123 44 / 0.14);
+  --g-action-line: rgb(238 123 44 / 0.4);
 
   --g-mint: #0e9f8c;
   --g-mint-ink: #0b7a6c;
@@ -125,8 +127,8 @@
   --g-shadow-1: inset 0 1px 0 #ffffff, 0 6px 20px rgb(30 40 60 / 0.06);
   --g-shadow-2: 0 14px 36px rgb(80 40 20 / 0.14);
   --g-shadow-3: 0 18px 40px -16px rgb(90 40 15 / 0.28);
-  --g-glow: 0 10px 24px rgb(240 106 31 / 0.35);
-  --g-seg-glow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 22px -12px #f06a1f;
+  --g-glow: 0 10px 24px rgb(238 123 44 / 0.28);
+  --g-seg-glow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 22px -12px #ee7b2c;
 
   /* Tab bar glass */
   --g-bar-fill: linear-gradient(160deg, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.3));
@@ -138,7 +140,7 @@
   --g-liq-drop: rgb(90 40 15 / 0.28);
   --g-bubble-a: rgb(255 255 255 / 0.98);
   --g-bubble-b: rgb(255 255 255 / 0.6);
-  --g-bubble-ring: rgb(240 106 31 / 0.12);
+  --g-bubble-ring: rgb(238 123 44 / 0.12);
   --g-tab-ink: #55392d;
   --g-tab-on: #b14d0c;
 }
@@ -161,6 +163,7 @@
     --g-ink-3: #9b8c84;
     --g-action: #ff9a3d;
     --g-action-solid: #ff9a3d;
+    --g-plus: var(--g-plus-gradient);
     --g-on-action: #2a1100;
     --g-action-ink: #ffb36b;
     --g-action-soft: rgb(255 154 61 / 0.12);
@@ -219,6 +222,7 @@
   --g-ink-3: #9b8c84;
   --g-action: #ff9a3d;
   --g-action-solid: #ff9a3d;
+  --g-plus: var(--g-plus-gradient);
   --g-on-action: #2a1100;
   --g-action-ink: #ffb36b;
   --g-action-soft: rgb(255 154 61 / 0.12);

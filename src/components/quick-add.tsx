@@ -10,10 +10,16 @@ import { RecurringTickForm, tickAsMovement } from "./recurring-tick";
 import { TxForm } from "./tx-form";
 
 const OPEN_EVENT = "quick-add";
+const GUIDE_EVENT = "quick-add-guide";
 
 /** Opens the «Nuevo movimiento» sheet from anywhere; with a dictation, filled in from it. */
 export function openQuickAdd(dictated?: DictationOutcome) {
   window.dispatchEvent(new CustomEvent<DictationOutcome | undefined>(OPEN_EVENT, { detail: dictated }));
+}
+
+/** The first movement of the guided start: the same sheet, with each field explained in order. */
+export function openGuidedAdd() {
+  window.dispatchEvent(new Event(GUIDE_EVENT));
 }
 
 /**
@@ -26,9 +32,11 @@ export function QuickAdd({ accounts, today, voice = false }: { accounts: Pick<Ac
   const [round, setRound] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [dictated, setDictated] = useState<DictationOutcome | null>(null);
+  const [guide, setGuide] = useState(false);
 
-  const show = useCallback((outcome?: DictationOutcome | null) => {
+  const show = useCallback((outcome?: DictationOutcome | null, guided = false) => {
     setDictated(outcome ?? null);
+    setGuide(guided);
     setRound((r) => r + 1);
     setOpen(true);
   }, []);
@@ -45,12 +53,15 @@ export function QuickAdd({ accounts, today, voice = false }: { accounts: Pick<Ac
       show();
     };
     const fromEvent = (e: Event) => show((e as CustomEvent<DictationOutcome | undefined>).detail);
+    const guided = () => show(null, true);
     const id = requestAnimationFrame(fromHash);
     window.addEventListener(OPEN_EVENT, fromEvent);
+    window.addEventListener(GUIDE_EVENT, guided);
     window.addEventListener("hashchange", fromHash);
     return () => {
       cancelAnimationFrame(id);
       window.removeEventListener(OPEN_EVENT, fromEvent);
+      window.removeEventListener(GUIDE_EVENT, guided);
       window.removeEventListener("hashchange", fromHash);
     };
   }, [show]);
@@ -68,12 +79,12 @@ export function QuickAdd({ accounts, today, voice = false }: { accounts: Pick<Ac
 
   return (
     <>
-      <Sheet open={open} onClose={close} title={dictated?.tick ? (dictated.tick.draft.type === "income" ? "Ingreso fijo" : "Pago fijo") : "Nuevo movimiento"}>
+      <Sheet open={open} onClose={close} title={dictated?.tick ? (dictated.tick.draft.type === "income" ? "Ingreso fijo" : "Pago fijo") : guide ? "Tu primer movimiento" : "Nuevo movimiento"}>
         {accounts.length === 0 ? (
           <p className="text-sm text-ink-2">Primero agrega una cuenta en Inicio: el movimiento necesita de dónde sale o a dónde llega la plata.</p>
         ) : (
           <div className="flex flex-col gap-4">
-            {voice && (
+            {voice && !guide && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <button
                   type="button"
@@ -134,9 +145,10 @@ export function QuickAdd({ accounts, today, voice = false }: { accounts: Pick<Ac
                 accounts={accounts}
                 today={today}
                 draft={dictated?.draft ?? undefined}
+                guide={guide}
                 onDone={(message) => {
                   setOpen(false);
-                  setToast(message);
+                  setToast(guide ? "Listo: así registras cada movimiento." : message);
                 }}
               />
             )}

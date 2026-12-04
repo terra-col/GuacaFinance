@@ -22,6 +22,8 @@ import { BillForm, IncomeForm } from "@/components/bill-forms";
 import { CompleteGuaca } from "@/components/complete-guaca";
 import { WalletPromo } from "@/components/wallet-promo";
 import { FirstAccount } from "@/components/first-account";
+import { FirstMove } from "@/components/first-move";
+import { SetupDebts } from "@/components/setup-debts";
 
 const LEVEL = { urgent: "Urgente", warn: "Atención", idea: "Idea" };
 // Phones swipe through the cards sideways; wider screens lay them out in two columns.
@@ -38,7 +40,8 @@ const adviceCard = (item: Advice) => (
 
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
-type Props = { searchParams: Promise<{ nueva?: string }> };
+/** `empezar`: the steps of the guided start after the first account (deudas, then movimiento). */
+type Props = { searchParams: Promise<{ nueva?: string; empezar?: string }> };
 
 /**
  * The skeleton lives here rather than in a loading.tsx at the group level: such
@@ -63,7 +66,8 @@ function greetingLine(today: string) {
 
 async function Dashboard({ searchParams }: Props) {
   const { supabase, accounts, txs, flows, position, shared, bills, inbox, incomes, budgets, skips, planned, planReady, goals, deposits, house, houseNow, houseNext, user, rates, main, today, purchases } = await loadData();
-  const addNow = (await searchParams).nueva === "1";
+  const { nueva, empezar } = await searchParams;
+  const addNow = nueva === "1";
   const name = profileName(user);
   const invitations = pendingCount(await loadPending(supabase, shared, user.id));
   const greeting = (
@@ -94,6 +98,12 @@ async function Dashboard({ searchParams }: Props) {
       <FirstAccount today={today} />
       </>
     );
+  }
+
+  // Paso 3 de 4: the cards and loans, straight after the main account.
+  if (empezar === "deudas") {
+    const added = accounts.flatMap((a) => (a.kind === "credit_card" || a.kind === "loan" ? [{ id: a.id, name: a.name, kind: a.kind }] : []));
+    return <SetupDebts today={today} added={added} />;
   }
 
   const now = totals(accounts, txs);
@@ -132,6 +142,8 @@ async function Dashboard({ searchParams }: Props) {
 
   return (
     <>
+      {/* Paso 4 de 4: the light over the «+». */}
+      {empezar === "movimiento" && <FirstMove />}
       {greeting}
       <div className="grid gap-4 lg:grid-cols-6 lg:gap-5">
         <div className="min-w-0 lg:col-span-4">
@@ -174,7 +186,8 @@ async function Dashboard({ searchParams }: Props) {
         </div>
       </div>
 
-      {!tasks.wallet && <WalletPromo userId={user.id} />}
+      {/* Never on top of the guided start. */}
+      {!tasks.wallet && empezar !== "movimiento" && <WalletPromo userId={user.id} />}
 
       <CompleteGuaca
         userId={user.id}

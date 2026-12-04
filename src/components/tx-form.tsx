@@ -60,6 +60,18 @@ function Review({ on, children }: { on: boolean; children: string }) {
   );
 }
 
+/** A numbered hint of the guided first movement, right above the field it explains. */
+function GuideTip({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <p className="guide-tip rise" data-guide-tip={n}>
+      <span className="guide-tip-n" aria-hidden="true">
+        {n}
+      </span>
+      <span>{children}</span>
+    </p>
+  );
+}
+
 /**
  * Records a movement, or edits one when `tx` is given. Editing keeps the
  * movement's link to a fixed payment or an income, and calls `onDone` once saved.
@@ -69,6 +81,7 @@ export function TxForm({
   today,
   tx,
   draft,
+  guide = false,
   onDone,
 }: {
   accounts: AccountOption[];
@@ -76,11 +89,14 @@ export function TxForm({
   tx?: Tx;
   /** A dictated movement: the form opens filled in, with what to review marked. */
   draft?: TxDraft;
+  /** The guided first movement: a numbered hint above each thing to fill in. */
+  guide?: boolean;
   onDone?: (message: string) => void;
 }) {
   const sharedReady = useSharedReady();
   const router = useRouter();
-  const [split, setSplit] = useState(false);
+  // A dictated expense said to be divided opens with «Con alguien más» on.
+  const [split, setSplit] = useState(Boolean(draft?.kind === "expense" && (draft.split || draft.unsure.includes("split"))));
   const [dividing, setDividing] = useState<Dividing | null>(null);
   const [splitting, setSplitting] = useState(false);
   const [amount, setAmount] = useState(tx?.amount ?? draft?.amount ?? 0);
@@ -205,6 +221,7 @@ export function TxForm({
       )}
       <div hidden={splitting} className="flex flex-col gap-4">
       {editing && <input type="hidden" name="id" value={tx!.id} />}
+      {guide && <GuideTip n={1}>Escribe cuánto fue.</GuideTip>}
       <AmountField
         key={lock ?? "free"}
         lock={lock}
@@ -223,6 +240,7 @@ export function TxForm({
       ) : (
         <fieldset className="flex flex-wrap gap-2">
           <legend className="sr-only">Tipo de movimiento</legend>
+          {guide && <GuideTip n={2}>Elige qué fue: un gasto, un ingreso o el pago de una tarjeta o crédito.</GuideTip>}
           {kinds.map((option) => (
             <label
               key={option.kind}
@@ -249,6 +267,11 @@ export function TxForm({
         </p>
       ) : (
         <>
+          {guide && (
+            <GuideTip n={3}>
+              {kind === "income" ? "Elige a qué cuenta llegó la plata." : kind === "payment" ? "Elige qué deuda pagaste y de qué cuenta salió la plata." : kind === "transfer" ? "Elige de qué cuenta sale y a cuál llega." : "Elige de dónde salió la plata: tu cuenta, el efectivo o tu tarjeta de crédito."} La fecha queda en hoy.
+            </GuideTip>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="field">
               Fecha
@@ -337,7 +360,8 @@ export function TxForm({
                 >
                   {split ? "✓ " : ""}Con alguien más
                 </button>
-                {split && <SplitWith value={dividing} onChange={setDividing} amount={amount} onOpenSplit={() => setSplitting(true)} />}
+                {split && <SplitWith value={dividing} onChange={setDividing} amount={amount} onOpenSplit={() => setSplitting(true)} preset={dictated?.split ?? undefined} />}
+                {split && <Review on={review("split")}>{dictated?.split ? "Revisa quién pagó y cómo se divide." : "Elige con quién lo divides: no lo entendí."}</Review>}
               </>
             ))}
           {(invalid ?? state.error) && (
@@ -355,7 +379,10 @@ export function TxForm({
               La división no cuadra con el monto: tócala para revisarla.
             </p>
           ) : (
+            <>
+            {guide && <GuideTip n={4}>Toca «Registrar»: el saldo de esa cuenta se mueve solo.</GuideTip>}
             <SubmitButton className="btn self-start" disabled={(divides && !dividing) || Boolean(twoForeign) || sameAccount}>{editing ? "Guardar cambios" : "Registrar"}</SubmitButton>
+            </>
           )}
         </>
       )}

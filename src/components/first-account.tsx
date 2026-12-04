@@ -6,10 +6,10 @@ import { MoneyInput } from "./money-input";
 import { SubmitButton } from "./submit-button";
 
 /** The banks most people in Colombia start with; anything else is written in. */
-const BANKS = ["Bancolombia", "Nequi", "Davivienda", "Nu", "BBVA", "Banco de Bogotá"];
+export const BANKS = ["Bancolombia", "Nequi", "Davivienda", "Nu", "BBVA", "Banco de Bogotá"];
 
 /**
- * Paso 2 de 2 of the guided start: the first account, with only what it takes to see a balance
+ * Paso 2 de 4 of the guided start: the first account, with only what it takes to see a balance
  * (the bank and what is in it today). Everything else comes later from «Completa tu guaca».
  */
 export function FirstAccount({ today }: { today: string }) {
@@ -21,12 +21,14 @@ export function FirstAccount({ today }: { today: string }) {
   return (
     <section className="mx-auto flex w-full max-w-md flex-col gap-5 pt-2">
       <div className="flex flex-col gap-2">
-        <span className="pill pill-idea self-start">Paso 2 de 2</span>
+        <span className="pill pill-idea self-start">Paso 2 de 4</span>
         <h1 className="display text-3xl leading-tight">¿Cuánto tienes hoy en tu cuenta principal?</h1>
         <p className="text-ink-2">Con este dato ya ves tu balance. Lo demás lo agregas en un minuto, cuando quieras.</p>
       </div>
       <form action={action} className="card flex flex-col gap-5">
         <input type="hidden" name="kind" value="savings" />
+        {/* Then the cards and loans (Paso 3 de 4). */}
+        <input type="hidden" name="next" value="/?empezar=deudas" />
         <input type="hidden" name="opening_date" value={today} />
         <input type="hidden" name="name" value={name} />
         <input type="hidden" name="institution" value={bank === "Otro" ? other.trim() : bank} />

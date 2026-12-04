@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { ADVISOR_SYSTEM, advisorContext } from "@/lib/advisor-context";
 import { advisorStream, aiProvider, geminiModels, geminiRequest, geminiStreamUrl, retryable, type ChatTurn } from "@/lib/ai-provider";
 import { loadData } from "@/lib/data";
+import { deadline } from "@/lib/deadline";
 import { createClient } from "@/lib/supabase/server";
 
 // Only applies on Vercel; on Easypanel the limit is GEMINI_LIMIT_MS below.
@@ -57,7 +58,8 @@ export async function POST(request: Request) {
   if (provider === "gemini") {
     // Long answers (a month-by-month plan) take Gemini more than a minute, so the answer is streamed
     // as it is written. The request stops if the person leaves the page, or after GEMINI_LIMIT_MS.
-    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(GEMINI_LIMIT_MS)]);
+    // Not cleared: it has to outlive this function, while the answer streams.
+    const { signal } = deadline(GEMINI_LIMIT_MS, request.signal);
     const body = JSON.stringify(geminiRequest(system, messages, 6000));
     const ask = (model: string) =>
       fetch(geminiStreamUrl(model), {

@@ -287,6 +287,8 @@ export async function saveAccount(_prev: FormState, form: FormData): Promise<For
     };
   }
   revalidatePath("/", "layout");
+  // The guided start goes on to its next step; only that address, never one sent from outside.
+  if (text(form, "next") === "/?empezar=deudas") redirect("/?empezar=deudas");
   return { message: `${name} quedó registrada.` };
 }
 

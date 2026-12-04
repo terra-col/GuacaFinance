@@ -1,9 +1,13 @@
 import { geminiModels } from "@/lib/ai-provider";
 import { incomeChecklist, incomeRow } from "@/lib/budget";
+import { profileName } from "@/lib/brand";
 import { loadData } from "@/lib/data";
+import { deadline } from "@/lib/deadline";
+import { splitTargets } from "@/lib/people";
+import { loadShared } from "@/lib/shared-data";
 import { knownCategories, monthlyChecklist, shiftMonth, todayInBogota, type AccountKind, type ChecklistItem } from "@/lib/finance";
 import { createClient } from "@/lib/supabase/server";
-import { draftInstructions, draftSchema, geminiAnswer, readDictation, type DraftContext, type DraftRecurring, type RecurringDraft, type RecurringTick } from "@/lib/voice-draft";
+import { draftInstructions, draftSchema, geminiAnswer, readDictation, type DraftContext, type DraftPeople, type DraftRecurring, type RecurringDraft, type RecurringTick } from "@/lib/voice-draft";
 
 /** A voice note of about 45 s at 16 kHz, in base64; the phone stops recording at 30 s. */
 const MAX_AUDIO = 1_600_000;
@@ -51,7 +55,7 @@ export async function POST(request: Request) {
     return Response.json({ error: audio ? "La nota de voz es muy larga. Dilo en menos de 30 segundos." : "Escribe qué pasó." }, { status: 400 });
   }
 
-  const ctx = await draftContext(supabase);
+  const ctx = await draftContext(supabase, user);
   if (!ctx) return Response.json({ error: "No pude leer tus cuentas. Intenta de nuevo." }, { status: 500 });
   if (!ctx.accounts.length) return Response.json({ error: "Primero agrega una cuenta en Inicio." }, { status: 400 });
 
@@ -63,47 +67,65 @@ export async function POST(request: Request) {
     // (3.8 Flash thinks at medium by default, too slow here; every Gemini 3 Flash takes «low»).
     generationConfig: { responseMimeType: "application/json", responseSchema: draftSchema(ctx), maxOutputTokens: 8192, thinkingConfig: { thinkingLevel: "low" } },
   });
-  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(LIMIT_MS)]);
-  const ask = (model: string) =>
-    fetch(generateUrl(model), {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
-      body,
-      signal: AbortSignal.any([signal, AbortSignal.timeout(PER_MODEL_MS)]),
-    }).catch(() => null);
-
-  // The person is waiting: an overloaded or slow model hands over to the next one at once.
-  // What the person said is never logged, only how each model answered and how long it took.
-  let status: number | null = null;
-  for (const model of geminiModels()) {
-    if (signal.aborted) break;
-    const started = Date.now();
-    const res = await ask(model);
-    status = res?.status ?? null;
-    if (res?.ok) {
-      let parsed: unknown = null;
+  const total = deadline(LIMIT_MS, request.signal);
+  const signal = total.signal;
+  /** One model's answer read whole within its turn: undefined when it did not answer in time or with an error. */
+  const ask = async (model: string): Promise<{ status: number | null; answer?: unknown }> => {
+    const turn = deadline(PER_MODEL_MS, signal);
+    try {
+      const res = await fetch(generateUrl(model), {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
+        body,
+        signal: turn.signal,
+      });
+      if (!res.ok) return { status: res.status };
+      const json = await res.json();
+      let answer: unknown = null;
       try {
-        parsed = JSON.parse(geminiAnswer(await res.json()));
+        answer = JSON.parse(geminiAnswer(json));
       } catch {
         // Not JSON: treated as not understood.
       }
-      const dictation = readDictation(parsed, ctx);
-      if (!dictation) return Response.json({ error: "No te entendí. Intenta otra vez o escríbelo." }, { status: 422 });
-      if (!dictation.recurring) return Response.json(dictation);
-      // A fixed bill or income: the row of Pagos it ticks, read the same way Pagos reads it.
-      const tick = await recurringTick(dictation.recurring, ctx);
-      return Response.json(typeof tick === "string" ? { heard: dictation.heard, draft: null, problem: tick } : { heard: dictation.heard, draft: null, tick });
+      return { status: res.status, answer };
+    } catch {
+      // No answer in its turn (or no connection): the next model.
+      return { status: null };
+    } finally {
+      turn.done();
     }
-    console.error(`dictado: Gemini ${model} answered ${status ?? "nothing"} in ${Date.now() - started} ms`);
-    // A key that is wrong or not allowed fails the same with every model.
-    if (status === 401 || status === 403) break;
+  };
+
+  try {
+    // The person is waiting: an overloaded or slow model hands over to the next one at once.
+    // What the person said is never logged, only how each model answered and how long it took.
+    let status: number | null = null;
+    for (const model of geminiModels()) {
+      if (signal.aborted) break;
+      const started = Date.now();
+      const reply = await ask(model);
+      status = reply.status;
+      if (reply.answer !== undefined) {
+        const dictation = readDictation(reply.answer, ctx);
+        if (!dictation) return Response.json({ error: "No te entendí. Intenta otra vez o escríbelo." }, { status: 422 });
+        if (!dictation.recurring) return Response.json(dictation);
+        // A fixed bill or income: the row of Pagos it ticks, read the same way Pagos reads it.
+        const tick = await recurringTick(dictation.recurring, ctx);
+        return Response.json(typeof tick === "string" ? { heard: dictation.heard, draft: null, problem: tick } : { heard: dictation.heard, draft: null, tick });
+      }
+      console.error(`dictado: Gemini ${model} answered ${status ?? "nothing"} in ${Date.now() - started} ms`);
+      // A key that is wrong or not allowed fails the same with every model.
+      if (status === 401 || status === 403) break;
+    }
+    const message = signal.aborted
+      ? "Tardó demasiado en entenderte. Intenta otra vez o escríbelo."
+      : status === 429
+        ? "Llegamos al límite de Gemini por ahora. Espera un momento o escríbelo."
+        : "No pude entenderte ahora. Intenta otra vez o escríbelo.";
+    return Response.json({ error: message }, { status: 502 });
+  } finally {
+    total.done();
   }
-  const message = signal.aborted
-    ? "Tardó demasiado en entenderte. Intenta otra vez o escríbelo."
-    : status === 429
-      ? "Llegamos al límite de Gemini por ahora. Espera un momento o escríbelo."
-      : "No pude entenderte ahora. Intenta otra vez o escríbelo.";
-  return Response.json({ error: message }, { status: 502 });
 }
 
 /**
@@ -142,9 +164,27 @@ function recurringOf(bills: Record<string, unknown>[], incomes: Record<string, u
   ];
 }
 
-/** The person's accounts, categories, fixed bills and incomes, as the forms offer them. */
-async function draftContext(supabase: Awaited<ReturnType<typeof createClient>>): Promise<DraftContext | null> {
-  const [accounts, currencies, usedInTxs, usedInBills, budgeted, transfers, bills, incomes] = await Promise.all([
+/**
+ * Whom an expense can be divided with, as «Con alguien más» offers it: the people (with or without
+ * an account between the two yet) and the groups. Only names go to the AI, never what anyone owes.
+ */
+async function peopleOf(supabase: Awaited<ReturnType<typeof createClient>>, user: { id: string; user_metadata?: Record<string, unknown> | null }): Promise<DraftPeople[]> {
+  try {
+    const { shared, ready } = await loadShared(supabase, user.id);
+    if (!ready) return [];
+    const name = profileName(user) || shared.members.find((m) => m.user_id === user.id)?.name || "Tú";
+    // Before migration 0023 there are no accounts between two to create, as in the form.
+    const targets = splitTargets(shared, user.id, name).filter((t) => shared.social || t.group);
+    return targets.map((t) => ({ key: t.key, name: t.name, group: t.kind === "group", members: t.members, me: t.me }));
+  } catch {
+    // Without the people a dictation still records the movement; dividing it stays a tap away.
+    return [];
+  }
+}
+
+/** The person's accounts, categories, fixed bills and incomes, and whom they divide with, as the forms offer them. */
+async function draftContext(supabase: Awaited<ReturnType<typeof createClient>>, user: { id: string; user_metadata?: Record<string, unknown> | null }): Promise<DraftContext | null> {
+  const [accounts, currencies, usedInTxs, usedInBills, budgeted, transfers, bills, incomes, people] = await Promise.all([
     supabase.from("accounts").select("id, name, kind").order("created_at"),
     // Its own read: before migration 0030 there is no currency and everything is in pesos.
     supabase.from("accounts").select("id, currency"),
@@ -155,6 +195,7 @@ async function draftContext(supabase: Awaited<ReturnType<typeof createClient>>):
     // All columns: the newer ones (currency, pays_account, once_month) may not exist yet.
     supabase.from("bills").select("*").order("due_day"),
     supabase.from("incomes").select("*").order("day"),
+    peopleOf(supabase, user),
   ]);
   if (accounts.error) return null;
   const currencyOf = new Map((currencies.data ?? []).map((r) => [r.id as string, r.currency as string]));
@@ -165,5 +206,6 @@ async function draftContext(supabase: Awaited<ReturnType<typeof createClient>>):
     today,
     transfers: !transfers.error,
     recurring: recurringOf(bills.data ?? [], incomes.data ?? [], today.slice(0, 7)),
+    people,
   };
 }

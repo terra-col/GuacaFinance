@@ -34,7 +34,7 @@ export function LoginForm({ startWithSignup = false, phoneLogin = false }: { sta
       </div>
       {signup && (
         <div className="rise flex flex-col gap-1 text-center">
-          <span className="pill pill-idea self-center">Paso 1 de 2</span>
+          <span className="pill pill-idea self-center">Paso 1 de 4</span>
           <h2 className="display mt-1 text-2xl">Crea tu guaca</h2>
           <p className="text-sm text-ink-2">Tu nombre, tu correo y una contraseña. Lo demás lo agregas cuando quieras.</p>
         </div>

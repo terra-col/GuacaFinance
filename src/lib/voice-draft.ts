@@ -6,7 +6,7 @@
 import type { AccountKind, ChecklistItem, TxKind } from "./finance";
 
 /** The form fields a draft can ask the person to review. */
-export const DRAFT_FIELDS = ["kind", "amount", "account", "source", "category", "date"] as const;
+export const DRAFT_FIELDS = ["kind", "amount", "account", "source", "category", "date", "split"] as const;
 export type DraftField = (typeof DRAFT_FIELDS)[number];
 
 export interface DraftAccount {
@@ -25,6 +25,26 @@ export interface DraftContext {
   transfers: boolean;
   /** The fixed bills and scheduled incomes still running: a dictation can tick one («pagué el arriendo», «me llegó el salario»). */
   recurring?: DraftRecurring[];
+  /** The people and groups the person divides expenses with: a dictation can share one («a medias con Ana»). */
+  people?: DraftPeople[];
+}
+
+/** Someone, or a group, an expense can be divided with: «Registrar movimiento»'s «Con alguien más». */
+export interface DraftPeople {
+  key: string;
+  name: string;
+  group: boolean;
+  members: { id: string; name: string }[];
+  /** The person's own place among the members. */
+  me: string;
+}
+
+/** A dictated shared expense: with whom, who paid (a member id) and between whom it is divided. */
+export interface DraftSplit {
+  with: string;
+  paidBy: string;
+  /** «equal»: everyone in equal parts; «others»: all of it falls on the ones who did not pay. */
+  among: "equal" | "others";
 }
 
 export interface DraftRecurring {
@@ -65,6 +85,8 @@ export interface TxDraft {
   date: string;
   note: string;
   unsure: DraftField[];
+  /** An expense divided with someone: the form opens with «Con alguien más» already chosen. */
+  split?: DraftSplit | null;
 }
 
 /** A dictated fixed bill or income with the row of Pagos it ticks: this month's, or the next one's when this one is done. */
@@ -116,6 +138,8 @@ export function draftInstructions(ctx: DraftContext): string {
   const incomes = listed("income");
   const bill = bills.length > 0;
   const scheduled = incomes.length > 0;
+  const people = (ctx.people ?? []).map((t) => ({ id: t.key, nombre: t.name, tipo: t.group ? "grupo" : "persona", integrantes: t.members.filter((m) => m.id !== t.me).map((m) => m.name) }));
+  const shared = people.length > 0;
   return `Conviertes lo que una persona dijo o escribió en un borrador de movimiento para Guaca, una app de finanzas personales de Colombia. No guardas nada: la persona revisa el borrador antes de guardarlo, así que nunca adivines; lo que no sea claro va vacío y en «unsure».
 
 Campos:
@@ -129,10 +153,14 @@ Campos:
 - category: solo en un gasto: una de la lista de categorías. Elige la más cercana solo si el gasto encaja claro (gasolina = Transporte, almuerzo = Restaurantes); si no, null.
 - date: AAAA-MM-DD. Hoy es ${ctx.today} (${WEEKDAY.format(new Date(`${ctx.today}T12:00:00Z`))}). «Ayer», «antier» o «el viernes» cuentan hacia atrás, nunca hacia adelante. null si no dijo cuándo.
 - note: qué fue, en pocas palabras y sin repetir el monto ni la cuenta («Almuerzo con Ana»). "" si no dijo nada más.
-- unsure: los campos que no dijo o que no son claros.
+${shared ? `- split_with: solo en un gasto que dijo que divide o comparte («a medias con Ana», «entre todos los de la casa», «Ana pagó la cena»): el id de la persona o el grupo de la lista de abajo; acepta nombres parecidos. Si nombra a alguien que está en un grupo y en una cuenta solo con esa persona, usa la de esa persona salvo que nombre el grupo. null si no lo divide o si no sabes con quién (y entonces, si sí dijo que lo divide, pon "split" en unsure).
+- paid_by: solo con split_with: "yo" si pagó la persona que habla; si pagó otra, su nombre tal como está en integrantes. null si no se sabe.
+- split_how: solo con split_with: "iguales" (por partes iguales entre todos, «a medias»); "otros" (quien pagó no pone nada: «me lo debe todo», «le presté», «se lo debo todo»). null si lo divide de otra forma (montos, porcentajes) y entonces pon "split" en unsure.
+` : ""}- unsure: los campos que no dijo o que no son claros.
 
 Cuentas: ${JSON.stringify(accounts)}
-Categorías: ${JSON.stringify(ctx.categories)}${bill ? `\nPagos fijos: ${JSON.stringify(bills)}` : ""}${scheduled ? `\nIngresos fijos: ${JSON.stringify(incomes)}` : ""}`;
+Categorías: ${JSON.stringify(ctx.categories)}${shared ? `
+Personas y grupos con que divide gastos: ${JSON.stringify(people)}` : ""}${bill ? `\nPagos fijos: ${JSON.stringify(bills)}` : ""}${scheduled ? `\nIngresos fijos: ${JSON.stringify(incomes)}` : ""}`;
 }
 
 /** The shape the answer must have (Gemini's response schema): ids and categories only from the person's lists. */
@@ -151,6 +179,7 @@ export function draftSchema(ctx: DraftContext) {
     category: nullableEnum(ctx.categories),
     date: { type: "STRING", nullable: true },
     note: { type: "STRING" },
+    ...(ctx.people?.length ? { split_with: nullableEnum(ctx.people.map((t) => t.key)), paid_by: { type: "STRING", nullable: true }, split_how: nullableEnum(["iguales", "otros"]) } : {}),
     unsure: { type: "ARRAY", items: { type: "STRING", enum: [...DRAFT_FIELDS] } },
   };
   return { type: "OBJECT", properties, required: Object.keys(properties), propertyOrdering: Object.keys(properties) };
@@ -227,8 +256,11 @@ export function readDictation(raw: unknown, ctx: DraftContext): Dictation | null
   const date = readDate(r.date, ctx.today, daysBefore(ctx.today, OLDEST_DAYS));
   if (!date) unsure.add("date");
 
+  const split = kind === "expense" ? readSplit(r, ctx, unsure) : null;
+
   // Only what applies to this kind of movement.
   if (kind !== "expense") unsure.delete("category");
+  if (kind !== "expense") unsure.delete("split");
   if (kind !== "payment" && kind !== "transfer") unsure.delete("source");
 
   return {
@@ -242,8 +274,36 @@ export function readDictation(raw: unknown, ctx: DraftContext): Dictation | null
       date: date ?? ctx.today,
       note: text(r.note, 120),
       unsure: DRAFT_FIELDS.filter((f) => unsure.has(f)),
+      ...(split ? { split } : {}),
     },
   };
+}
+
+/** Lower case, no accents: «Andrés» and «andres» are the same name. */
+const plainName = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es").trim();
+const firstWord = (name: string) => name.split(/\s+/)[0];
+
+/**
+ * The person or group an expense is divided with, only from the person's own list. Who paid is
+ * one of its members (the person speaking when unsaid or unclear, marked to review); an unclear
+ * way of dividing becomes equal parts, also to review.
+ */
+function readSplit(r: Record<string, unknown>, ctx: DraftContext, unsure: Set<DraftField>): DraftSplit | null {
+  const target = (ctx.people ?? []).find((t) => t.key === r.split_with);
+  if (!target) return null;
+  let paidBy = target.me;
+  const said = plainName(text(r.paid_by, 60));
+  if (said && !["yo", "mi", "me"].includes(said)) {
+    const others = target.members.filter((m) => m.id !== target.me);
+    const whole = others.filter((m) => plainName(m.name) === said);
+    const first = others.filter((m) => firstWord(plainName(m.name)) === firstWord(said));
+    const found = whole.length === 1 ? whole[0] : first.length === 1 ? first[0] : undefined;
+    if (found) paidBy = found.id;
+    else unsure.add("split");
+  } else if (!said) unsure.add("split");
+  const among = r.split_how === "otros" ? "others" : "equal";
+  if (r.split_how !== "otros" && r.split_how !== "iguales") unsure.add("split");
+  return { with: target.key, paidBy, among };
 }
 
 /** The said date when it is a real day in range, today when none was said, null when it does not fit. */

@@ -174,3 +174,57 @@ test("wav: down to 16 kHz in one channel, and how loud it was", () => {
   assert.throws(() => downsample([new Float32Array(10)], 8000));
   assert.equal(peak(new Float32Array([0.1, -0.5, 0.2])), 0.5);
 });
+
+// Made-up people and groups: never real ones in tests.
+const withPeople: DraftContext = {
+  ...ctx,
+  people: [
+    { key: "p:ana", name: "Ana", group: false, members: [{ id: "m-yo", name: "Beto" }, { id: "m-ana", name: "Ana Ríos" }], me: "m-yo" },
+    { key: "p:nuevo", name: "Caro", group: false, members: [{ id: "me", name: "Beto" }, { id: "other", name: "Caro" }], me: "me" },
+    { key: "g:casa", name: "Casa", group: true, members: [{ id: "c-yo", name: "Beto" }, { id: "c-ana", name: "Ana Ríos" }, { id: "c-dani", name: "Dani" }], me: "c-yo" },
+  ],
+};
+
+test("dictation: an expense divided by voice, with whom, who paid and how", () => {
+  const half = readDictation(answer({ category: "Restaurantes", split_with: "p:ana", paid_by: "yo", split_how: "iguales" }), withPeople)!;
+  assert.deepEqual(half.draft!.split, { with: "p:ana", paidBy: "m-yo", among: "equal" });
+  assert.deepEqual(half.draft!.unsure, []);
+  // Ana paid and it is all mine: among the ones who did not pay. The name without accents, first name only.
+  const theirs = readDictation(answer({ split_with: "p:ana", paid_by: "ana", split_how: "otros" }), withPeople)!;
+  assert.deepEqual(theirs.draft!.split, { with: "p:ana", paidBy: "m-ana", among: "others" });
+  // Someone with no account between the two yet, and a group.
+  assert.deepEqual(readDictation(answer({ split_with: "p:nuevo", paid_by: "Caro", split_how: "iguales" }), withPeople)!.draft!.split, { with: "p:nuevo", paidBy: "other", among: "equal" });
+  assert.deepEqual(readDictation(answer({ split_with: "g:casa", paid_by: "Dani", split_how: "iguales" }), withPeople)!.draft!.split, { with: "g:casa", paidBy: "c-dani", among: "equal" });
+});
+
+test("dictation: a division that is not clear opens to review, never guessed", () => {
+  // Someone not in the group paid: the person speaking, to review.
+  const stranger = readDictation(answer({ split_with: "g:casa", paid_by: "Eva", split_how: "iguales" }), withPeople)!;
+  assert.deepEqual(stranger.draft!.split, { with: "g:casa", paidBy: "c-yo", among: "equal" });
+  assert.ok(stranger.draft!.unsure.includes("split"));
+  // In amounts or percentages: equal parts, to review.
+  const other = readDictation(answer({ split_with: "p:ana", paid_by: "yo", split_how: null }), withPeople)!;
+  assert.equal(other.draft!.split!.among, "equal");
+  assert.ok(other.draft!.unsure.includes("split"));
+  // Someone not on the list: no split, and «split» to review when said.
+  const unknown = readDictation(answer({ split_with: "p:zoe", paid_by: "yo", split_how: "iguales", unsure: ["split"] }), withPeople)!;
+  assert.equal(unknown.draft!.split, undefined);
+  assert.deepEqual(unknown.draft!.unsure, ["split"]);
+  // Only expenses are divided.
+  const income = readDictation(answer({ kind: "income", account: "a1", category: null, split_with: "p:ana", paid_by: "yo", split_how: "iguales", unsure: ["split"] }), withPeople)!;
+  assert.equal(income.draft!.split, undefined);
+  assert.ok(!income.draft!.unsure.includes("split"));
+});
+
+test("dictation: the people go to the AI by name only, and the schema only takes their ids", () => {
+  const text = draftInstructions(withPeople);
+  assert.match(text, /Personas y grupos con que divide gastos/);
+  assert.match(text, /"integrantes":\["Ana Ríos","Dani"\]/);
+  assert.doesNotMatch(text, /m-ana|c-dani/);
+  const schema = draftSchema(withPeople) as { properties: Record<string, { enum?: string[] }> };
+  assert.deepEqual(schema.properties.split_with.enum, ["p:ana", "p:nuevo", "g:casa"]);
+  assert.deepEqual(schema.properties.split_how.enum, ["iguales", "otros"]);
+  // Without people, nothing about dividing.
+  assert.doesNotMatch(draftInstructions(ctx), /split_with/);
+  assert.equal("split_with" in (draftSchema(ctx) as { properties: object }).properties, false);
+});

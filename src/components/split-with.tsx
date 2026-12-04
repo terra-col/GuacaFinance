@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { loadSplitTargets } from "@/app/shared-actions";
 import { PENDING_ME, PENDING_OTHER, type SplitTarget } from "@/lib/people";
+import type { DraftSplit } from "@/lib/voice-draft";
 import { Icon } from "./icons";
 import { PeopleFields } from "./people-fields";
 import { Avatar, newDraft, splitSummary, type SplitDraft } from "./split-panel";
@@ -25,16 +26,20 @@ export function SplitWith({
   onChange,
   amount,
   onOpenSplit,
+  preset,
 }: {
   value: Dividing | null;
   onChange: (value: Dividing | null) => void;
   amount: number;
   onOpenSplit: () => void;
+  /** A dictated shared expense: chosen as soon as the people load, once (then «Cambiar» works as usual). */
+  preset?: DraftSplit;
 }) {
   const [found, setFound] = useState<{ targets: SplitTarget[]; name: string; social: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
   const [round, setRound] = useState(0);
   const box = useRef<HTMLFieldSetElement>(null);
+  const presetDone = useRef(false);
 
   useEffect(() => {
     let on = true;
@@ -53,6 +58,18 @@ export function SplitWith({
   }, [found]);
 
   const choose = (target: SplitTarget) => onChange({ target, draft: newDraft(target.members, target.me) });
+
+  useEffect(() => {
+    if (!found || !preset || presetDone.current) return;
+    presetDone.current = true;
+    const target = found.targets.find((t) => t.key === preset.with);
+    if (!target || value) return;
+    const paidBy = target.members.some((m) => m.id === preset.paidBy) ? preset.paidBy : target.me;
+    const draft = newDraft(target.members, paidBy);
+    // «Me lo debe todo»: whoever paid puts nothing in.
+    if (preset.among === "others") draft.included = target.members.map((m) => m.id).filter((id) => id !== paidBy);
+    onChange({ target, draft });
+  }, [found, preset, value, onChange]);
   const chosen = value?.target;
   const summary = value && splitSummary(value.draft, amount, value.target.members, value.target.me);
 
