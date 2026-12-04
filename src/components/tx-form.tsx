@@ -15,6 +15,8 @@ import { useSharedReady } from "./shared-ready";
 import { SplitPanel, draftShares, draftSplit } from "./split-panel";
 import { SplitWith, type Dividing } from "./split-with";
 import { SubmitButton } from "./submit-button";
+import { Icon } from "./icons";
+import type { DraftField, TxDraft } from "@/lib/voice-draft";
 import {
   accountForeign,
   allowedTxKinds,
@@ -47,6 +49,17 @@ function accountOptions(accounts: AccountOption[]): PickOption[] {
   );
 }
 
+/** Under a field the dictation could not fill or was unsure of: the colour never speaks alone. */
+function Review({ on, children }: { on: boolean; children: string }) {
+  if (!on) return null;
+  return (
+    <span className="review-note">
+      <Icon name="alert" className="size-4 shrink-0 text-warn" />
+      {children}
+    </span>
+  );
+}
+
 /**
  * Records a movement, or edits one when `tx` is given. Editing keeps the
  * movement's link to a fixed payment or an income, and calls `onDone` once saved.
@@ -55,11 +68,14 @@ export function TxForm({
   accounts,
   today,
   tx,
+  draft,
   onDone,
 }: {
   accounts: AccountOption[];
   today: string;
   tx?: Tx;
+  /** A dictated movement: the form opens filled in, with what to review marked. */
+  draft?: TxDraft;
   onDone?: (message: string) => void;
 }) {
   const sharedReady = useSharedReady();
@@ -67,9 +83,9 @@ export function TxForm({
   const [split, setSplit] = useState(false);
   const [dividing, setDividing] = useState<Dividing | null>(null);
   const [splitting, setSplitting] = useState(false);
-  const [amount, setAmount] = useState(tx?.amount ?? 0);
+  const [amount, setAmount] = useState(tx?.amount ?? draft?.amount ?? 0);
   const [invalid, setInvalid] = useState<string | null>(null);
-  const [kind, setKind] = useState<TxKind>(tx?.kind ?? "expense");
+  const [kind, setKind] = useState<TxKind>(tx?.kind ?? draft?.kind ?? "expense");
   const divides = !tx && split && kind === "expense";
   const otherPays = Boolean(divides && dividing && dividing.draft.paidBy !== dividing.target.me);
   const [state, action] = useActionState<FormState, FormData>(
@@ -118,6 +134,9 @@ export function TxForm({
   const editing = Boolean(tx);
   // Keep the original values when the person flips back to the movement's own kind.
   const own = tx && kind === tx.kind ? tx : undefined;
+  // The same for a dictated movement: its accounts and category belong to the kind it was dictated as.
+  const dictated = draft && kind === draft.kind ? draft : undefined;
+  const review = (field: DraftField) => Boolean(dictated?.unsure.includes(field));
   // The favourite account first, and already chosen for a new expense or payment.
   const savings = favoriteFirst(accounts.filter((a) => a.kind === "savings" || a.kind === "cash"));
   // A transfer goes between two of one's own savings or cash (migration 0031).
@@ -126,9 +145,17 @@ export function TxForm({
   const targets = kind === "transfer" ? savings : favoriteFirst(accounts.filter((a) => allowedTxKinds(a.kind).includes(kind)));
   const favorite = favoriteAccountId(accounts);
   // The accounts chosen, to know the currency: an account in dollars takes its movements in dollars.
-  const firstSource = own ? (own.source_account_id ?? "") : kind === "transfer" ? (favorite ?? savings[0]?.id ?? "") : (favorite ?? "");
+  const firstSource = own
+    ? (own.source_account_id ?? "")
+    : dictated?.source
+      ? dictated.source
+      : kind === "transfer"
+        ? (favorite ?? savings[0]?.id ?? "")
+        : (favorite ?? "");
   const firstTarget =
     own?.account_id ??
+    // An account the dictation did not name stays empty, to be chosen.
+    (dictated ? (dictated.account ?? "") : undefined) ??
     (kind === "transfer"
       ? (savings.find((a) => a.id !== firstSource)?.id ?? "")
       : kind !== "payment" && targets.some((a) => a.id === favorite)
@@ -183,13 +210,14 @@ export function TxForm({
         lock={lock}
         hero
         label={kind === "income" ? "¿Cuánto llegó?" : kind === "payment" ? "¿Cuánto pagaste?" : kind === "transfer" ? "¿Cuánto trasladas?" : "¿Cuánto fue?"}
-        defaultValue={tx?.amount}
+        defaultValue={tx?.amount ?? draft?.amount}
         currency={isCurrency(tx?.currency) ? tx.currency : "COP"}
         original={tx?.original_amount ? Number(tx.original_amount) : null}
         rate={tx?.rate ? Number(tx.rate) : null}
         onValue={setAmount}
         required
       />
+      <Review on={review("amount")}>{draft?.amount ? "Revisa el monto." : "No entendí cuánto fue: escríbelo."}</Review>
       {editing ? (
         <input type="hidden" name="kind" value={kind} />
       ) : (
@@ -211,6 +239,7 @@ export function TxForm({
               {option.label}
             </label>
           ))}
+          <Review on={review("kind")}>Revisa qué tipo de movimiento es.</Review>
         </fieldset>
       )}
 
@@ -223,7 +252,8 @@ export function TxForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="field">
               Fecha
-              <DateField name="occurred_on" defaultValue={tx?.occurred_on ?? today} max={today} required />
+              <DateField name="occurred_on" defaultValue={tx?.occurred_on ?? draft?.date ?? today} max={today} required />
+              <Review on={Boolean(draft?.unsure.includes("date"))}>No entendí la fecha: quedó hoy.</Review>
             </label>
             {/* key: the option list changes with the kind, so the select starts fresh */}
             {otherPays && <p className="self-end text-sm text-ink-2">Como pagó otra persona, tus cuentas no se mueven.</p>}
@@ -238,6 +268,7 @@ export function TxForm({
                     ? "Llega a"
                     : "Con qué pagaste"}
               <SelectField name="account_id" options={accountOptions(targets)} value={chosen.target} onChange={(target) => pick({ target })} required />
+              <Review on={review("account") && !picked}>{dictated?.account ? "Revisa la cuenta." : "Elige la cuenta: no la entendí."}</Review>
             </label>
             )}
             {kind === "payment" && (
@@ -249,12 +280,14 @@ export function TxForm({
                   value={chosen.source}
                   onChange={(source) => pick({ source })}
                 />
+                <Review on={review("source") && !picked}>Revisa de dónde salió la plata.</Review>
               </label>
             )}
             {kind === "transfer" && (
               <label className="field">
                 Sale de
                 <SelectField name="source_account_id" options={accountOptions(savings)} value={chosen.source} onChange={(source) => pick({ source })} required />
+                <Review on={review("source") && !picked}>Revisa de dónde salió la plata.</Review>
               </label>
             )}
             {(twoForeign || sameAccount) && (
@@ -267,7 +300,13 @@ export function TxForm({
             {kind === "expense" && (
               <label className="field">
                 Categoría
-                <CategoryField name="category" defaultValue={own?.category ?? "Ocio"} />
+                {/* A dictated expense without a clear category asks for one instead of falling into «Ocio». */}
+                <CategoryField
+                  name="category"
+                  defaultValue={own?.category ?? (dictated ? (dictated.category ?? "") : "Ocio")}
+                  required={Boolean(dictated && !dictated.category)}
+                />
+                <Review on={review("category")}>Elige la categoría.</Review>
               </label>
             )}
             <label className="field" style={kind === "transfer" ? { order: 2 } : undefined}>
@@ -276,7 +315,7 @@ export function TxForm({
                 className="input"
                 name="description"
                 placeholder="Opcional"
-                defaultValue={tx?.description ?? ""}
+                defaultValue={tx?.description ?? draft?.note ?? ""}
               />
             </label>
           </div>

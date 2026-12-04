@@ -1775,3 +1775,68 @@ html[data-privacy="on"]:not([data-masked]) body {
     opacity: 1;
   }
 }
+
+/* Dictating a movement: holding the «+» down, or «Dictar» in the sheet. */
+.tab-plus-voice {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* A halo behind the «+» that grows with the voice (--level, 0 to 1, set while listening). */
+.voice-ring {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  background: var(--action);
+  opacity: 0.28;
+  transform: scale(calc(1.18 + var(--level, 0) * 0.5));
+  transition: transform 90ms linear;
+  pointer-events: none;
+}
+.voice-dot {
+  display: inline-flex;
+  transform: scale(calc(1 + var(--level, 0) * 0.35));
+  transition: transform 90ms linear;
+}
+/* What still needs the person's eye in a dictated movement. */
+.review-note {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+/* What the dictation heard, above the form. */
+.heard {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.heard svg {
+  margin-top: 0.15rem;
+}
+.heard q {
+  quotes: "«" "»";
+  color: var(--ink);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-ring,
+  .voice-dot {
+    transform: none;
+    transition: none;
+  }
+  .voice-ring {
+    inset: -8px;
+  }
+}

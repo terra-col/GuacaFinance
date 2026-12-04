@@ -21,6 +21,8 @@ import { RecurrenceReadyProvider } from "@/components/recurrence-ready";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { pending, accounts, categories, userId, sharedReady, socialReady, noticeCount, recurrenceReady, incomeRecurrenceReady, customPeriodsReady, currenciesReady, accountCurrenciesReady, transfersReady, today } = await loadShell();
+  // Dictating a movement (holding the «+») needs Gemini, which hears the voice note (/api/dictado).
+  const voice = Boolean(process.env.GEMINI_API_KEY);
 
   return (
     // Every category field (Registrar, editing a movement, fixed bills, Wallet's inbox) offers the person's own categories too.
@@ -39,7 +41,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <span className="header-logo">
             <Logo compact={socialReady} />
           </span>
-          <Nav pending={pending} />
+          <Nav pending={pending} voice={voice} />
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2">
           <QuickAddButton />
@@ -56,7 +58,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </Link>
           </HeaderTray>
         </div>
-        <QuickAdd accounts={accounts} today={today} />
+        <QuickAdd accounts={accounts} today={today} voice={voice} />
       </header>
       <main className="flex flex-col gap-6 sm:gap-8">{children}</main>
       <AdvisorDock provider={aiProvider()} userId={userId} />

@@ -3,8 +3,15 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AdvisorMark } from "./advisor-mark";
+import { useDictation } from "./dictation";
+import { Icon as LineIcon } from "./icons";
 import { openQuickAdd } from "./quick-add";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+/** How long the «+» is held before it starts listening; a quicker tap opens the sheet. */
+const HOLD_MS = 380;
+/** Sliding this far from the «+» while holding it throws the note away. */
+const CANCEL_PX = 80;
 
 interface Item {
   href: string;
@@ -60,7 +67,7 @@ function Icon({ d, active }: { d: string; active: boolean }) {
   );
 }
 
-export function Nav({ pending }: { pending: number }) {
+export function Nav({ pending, voice = false }: { pending: number; voice?: boolean }) {
   const pathname = usePathname();
   // The tapped tab lights up at once; the real address takes over when the screen arrives.
   const [tapped, setTapped] = useState<string | null>(null);
@@ -154,6 +161,78 @@ export function Nav({ pending }: { pending: number }) {
   };
   const shown = drag ? drag.index : barActive;
 
+  // Holding the «+» down dictates a movement, like a voice note: it listens while held, letting go
+  // opens the sheet filled in with what was said, and sliding away throws it out.
+  const [hint, setHint] = useState<string | null>(null);
+  const { phase: voicePhase, start: startVoice, stop: stopVoice, follow } = useDictation((outcome) => (outcome.hint ? setHint(outcome.hint) : openQuickAdd(outcome)));
+  const press = useRef<{ id: number; x: number; y: number; timer: ReturnType<typeof setTimeout>; held: boolean; away: boolean } | null>(null);
+  const swallowPlus = useRef(false);
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    if (!hint) return;
+    const t = setTimeout(() => setHint(null), 3500);
+    return () => clearTimeout(t);
+  }, [hint]);
+  const letGo = (send: boolean) => {
+    const p = press.current;
+    press.current = null;
+    if (!p) return;
+    clearTimeout(p.timer);
+    if (!p.held) return;
+    // The release would also fire a click, which opens the empty sheet.
+    swallowPlus.current = true;
+    setTimeout(() => (swallowPlus.current = false), 400);
+    setAway(false);
+    stopVoice(send && !p.away);
+  };
+  const hold = voice
+    ? {
+        onPointerDown(e: React.PointerEvent<HTMLButtonElement>) {
+          if (e.button !== 0 || voicePhase !== "idle") return;
+          const p = { id: e.pointerId, x: e.clientX, y: e.clientY, held: false, away: false, timer: setTimeout(() => {}, 0) };
+          p.timer = setTimeout(() => {
+            p.held = true;
+            setHint(null);
+            navigator.vibrate?.(12);
+            void startVoice();
+          }, HOLD_MS);
+          press.current = p;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        },
+        onPointerMove(e: React.PointerEvent) {
+          const p = press.current;
+          if (!p || p.id !== e.pointerId) return;
+          const far = Math.hypot(e.clientX - p.x, e.clientY - p.y);
+          if (!p.held) {
+            // Moving before it listens is not a hold.
+            if (far > 12) {
+              clearTimeout(p.timer);
+              press.current = null;
+            }
+            return;
+          }
+          if (far > CANCEL_PX !== p.away) {
+            p.away = far > CANCEL_PX;
+            setAway(p.away);
+          }
+        },
+        onPointerUp: () => letGo(true),
+        onPointerCancel: () => letGo(false),
+        onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+      }
+    : {};
+  const listening = voicePhase === "starting" || voicePhase === "listening";
+  const status =
+    voicePhase === "starting"
+      ? "Abriendo el micrófono…"
+      : voicePhase === "listening"
+        ? away
+          ? "Suelta para cancelar"
+          : "Escuchando… Suelta para terminar"
+        : voicePhase === "thinking"
+          ? "Entendiendo…"
+          : hint;
+
   // Desktop: the pill measures the active link, then glides to it.
   const desk = useRef<HTMLElement>(null);
   const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
@@ -243,19 +322,40 @@ export function Nav({ pending }: { pending: number }) {
             );
           })}
         </nav>
-        {/* Registrar, sitting in the notch: the bubble keeps sliding behind it. */}
+        {/* While dictating: what is happening, above the «+». */}
+        {status && (
+          <p role="status" data-voice-status className="card rise absolute bottom-[calc(100%+2.5rem)] left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-2.5 text-sm font-semibold">
+            {status}
+          </p>
+        )}
+        {/* Registrar, sitting in the notch: the bubble keeps sliding behind it. Held down, it listens. */}
         <button
           type="button"
-          onClick={openQuickAdd}
+          onClick={(e) => {
+            if (swallowPlus.current) {
+              swallowPlus.current = false;
+              e.preventDefault();
+              return;
+            }
+            if (voicePhase === "idle") openQuickAdd();
+          }}
           data-tour="register"
-          aria-label="Registrar movimiento"
+          aria-label={voice ? "Registrar movimiento. Mantén oprimido para dictarlo" : "Registrar movimiento"}
           title="Registrar movimiento"
-          className="fab register tab-plus absolute left-1/2 top-[-20px] flex size-[68px] -translate-x-1/2 items-center justify-center rounded-full"
+          className={`fab register tab-plus absolute left-1/2 top-[-20px] flex size-[68px] -translate-x-1/2 items-center justify-center rounded-full ${voice ? "tab-plus-voice" : ""}`}
           style={{ viewTransitionName: "tab-plus" }}
+          {...hold}
         >
-          <svg viewBox="0 0 24 24" className="size-8" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
+          {listening && <span ref={follow} className="voice-ring" aria-hidden="true" />}
+          {voicePhase === "thinking" ? (
+            <span className="spinner size-7" aria-hidden="true" />
+          ) : listening ? (
+            <LineIcon name="mic" className="size-8" strokeWidth={2.2} />
+          ) : (
+            <svg viewBox="0 0 24 24" className="size-8" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          )}
         </button>
       </div>
 

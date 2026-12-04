@@ -1,0 +1,128 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { draftInstructions, draftKinds, draftSchema, geminiAnswer, readDictation, type DraftContext } from "./voice-draft.ts";
+import { downsample, encodeWav, peak, toBase64 } from "./wav.ts";
+
+// Made-up accounts: never real ones in tests.
+const ctx: DraftContext = {
+  accounts: [
+    { id: "a1", name: "Banco Sol", kind: "savings" },
+    { id: "a2", name: "Billetera Lima", kind: "savings" },
+    { id: "a3", name: "Visa Oro", kind: "credit_card" },
+    { id: "a4", name: "Efectivo", kind: "cash" },
+    { id: "a5", name: "Cuenta dólares", kind: "savings", currency: "USD" },
+  ],
+  categories: ["Ocio", "Mercado", "Restaurantes", "Transporte", "Otros", "Gasolina"],
+  today: "2026-12-03",
+  transfers: true,
+};
+
+const answer = (over: Record<string, unknown> = {}) => ({
+  heard: "Agrega un gasto por Billetera Lima de 10.000 en mercado",
+  understood: true,
+  kind: "expense",
+  amount: 10000,
+  currency: "COP",
+  account: "a2",
+  source: null,
+  category: "Mercado",
+  date: null,
+  note: "",
+  unsure: [],
+  ...over,
+});
+
+test("dictation: a clear expense becomes a draft with nothing to review", () => {
+  assert.deepEqual(readDictation(answer(), ctx), {
+    heard: "Agrega un gasto por Billetera Lima de 10.000 en mercado",
+    draft: { kind: "expense", amount: 10000, account: "a2", source: null, category: "Mercado", date: "2026-12-03", note: "", unsure: [] },
+  });
+});
+
+test("dictation: what was not said stays empty and marked", () => {
+  const d = readDictation(answer({ kind: "nada", amount: null, account: null, category: null, unsure: ["kind"] }), ctx)!.draft!;
+  assert.equal(d.kind, "expense");
+  assert.equal(d.amount, null);
+  assert.equal(d.account, null);
+  assert.deepEqual(d.unsure, ["kind", "amount", "account", "category"]);
+});
+
+test("dictation: never an account, category or date from outside the person's lists", () => {
+  const d = readDictation(answer({ account: "otra", category: "Lujos", date: "2027-01-01" }), ctx)!.draft!;
+  assert.equal(d.account, null);
+  assert.equal(d.category, null);
+  assert.equal(d.date, "2026-12-03", "a future date falls back to today");
+  assert.deepEqual(d.unsure, ["account", "category", "date"]);
+  assert.equal(readDictation(answer({ date: "2026-02-30" }), ctx)!.draft!.date, "2026-12-03");
+  assert.equal(readDictation(answer({ date: "2026-12-02" }), ctx)!.draft!.date, "2026-12-02");
+  assert.equal(readDictation(answer({ category: "mercado" }), ctx)!.draft!.category, "Mercado", "categories match without caring about capitals");
+});
+
+test("dictation: the account must take that kind of movement", () => {
+  // An income cannot land on a credit card; an expense with it is fine.
+  assert.equal(readDictation(answer({ kind: "income", account: "a3" }), ctx)!.draft!.account, null);
+  assert.equal(readDictation(answer({ account: "a3" }), ctx)!.draft!.account, "a3");
+  const pay = readDictation(answer({ kind: "payment", account: "a3", source: "a1", category: "Mercado" }), ctx)!.draft!;
+  assert.deepEqual([pay.account, pay.source, pay.category, pay.unsure], ["a3", "a1", null, []]);
+  // Where a payment came from, unsaid, is asked; a transfer needs both ends, and two different ones.
+  assert.deepEqual(readDictation(answer({ kind: "payment", account: "a3" }), ctx)!.draft!.unsure, ["source"]);
+  const tr = readDictation(answer({ kind: "transfer", account: "a2", source: "a2" }), ctx)!.draft!;
+  assert.deepEqual([tr.source, tr.unsure], [null, ["source"]]);
+});
+
+test("dictation: amounts in pesos only, rounded; other currencies go back to the person", () => {
+  assert.equal(readDictation(answer({ amount: 10000.4 }), ctx)!.draft!.amount, 10000);
+  assert.equal(readDictation(answer({ currency: "USD", amount: 20 }), ctx)!.draft!.amount, null);
+  assert.equal(readDictation(answer({ account: "a5", amount: 20 }), ctx)!.draft!.amount, null, "an account in dollars");
+  assert.equal(readDictation(answer({ amount: -5 }), ctx)!.draft!.amount, null);
+});
+
+test("dictation: something that is not a movement, and answers that are not answers", () => {
+  assert.deepEqual(readDictation(answer({ understood: false, heard: "hola" }), ctx), { heard: "hola", draft: null });
+  assert.equal(readDictation("texto", ctx), null);
+  assert.equal(readDictation(null, ctx), null);
+});
+
+test("dictation: transfers only once they exist and with two accounts to move between", () => {
+  assert.deepEqual(draftKinds(ctx), ["expense", "income", "payment", "transfer"]);
+  assert.deepEqual(draftKinds({ ...ctx, transfers: false }), ["expense", "income", "payment"]);
+  const d = readDictation(answer({ kind: "transfer" }), { ...ctx, transfers: false })!.draft!;
+  assert.deepEqual([d.kind, d.unsure.includes("kind")], ["expense", true]);
+});
+
+test("dictation: the instructions name accounts and categories, never balances; the schema limits ids", () => {
+  const text = draftInstructions(ctx);
+  assert.match(text, /Billetera Lima/);
+  assert.match(text, /Hoy es 2026-12-03 \(jueves\)/);
+  const schema = draftSchema(ctx);
+  assert.deepEqual(schema.properties.account.enum, ["a1", "a2", "a3", "a4", "a5"]);
+  assert.deepEqual(schema.required, schema.propertyOrdering);
+});
+
+test("dictation: Gemini's text without its thoughts", () => {
+  assert.equal(geminiAnswer({ candidates: [{ content: { parts: [{ text: "pensando", thought: true }, { text: ' {"a":1} ' }] } }] }), '{"a":1}');
+  assert.equal(geminiAnswer({}), "");
+});
+
+test("wav: header, length and clipping", () => {
+  const wav = encodeWav(new Float32Array([0, 1, -1, 2]), 16000);
+  const view = new DataView(wav.buffer);
+  assert.equal(String.fromCharCode(...wav.subarray(0, 4)), "RIFF");
+  assert.equal(String.fromCharCode(...wav.subarray(8, 12)), "WAVE");
+  assert.equal(wav.length, 44 + 8);
+  assert.equal(view.getUint32(24, true), 16000);
+  assert.deepEqual([0, 1, 2, 3].map((i) => view.getInt16(44 + i * 2, true)), [0, 32767, -32768, 32767]);
+  assert.equal(toBase64(new Uint8Array([104, 111, 108, 97])), "aG9sYQ==");
+});
+
+test("wav: down to 16 kHz in one channel, and how loud it was", () => {
+  // 48 kHz to 16 kHz: every three samples become their average; two channels are mixed.
+  const left = new Float32Array([0.3, 0.3, 0.3, -0.6, -0.6, -0.6, 0.9]);
+  const right = new Float32Array([0.1, 0.1, 0.1, 0, 0, 0, 0.9]);
+  const out = downsample([left, right], 48000, 16000);
+  assert.equal(out.length, 2);
+  assert.deepEqual([...out].map((v) => Math.round(v * 100) / 100), [0.2, -0.3]);
+  assert.equal(downsample([new Float32Array(16000)], 16000).length, 16000);
+  assert.throws(() => downsample([new Float32Array(10)], 8000));
+  assert.equal(peak(new Float32Array([0.1, -0.5, 0.2])), 0.5);
+});

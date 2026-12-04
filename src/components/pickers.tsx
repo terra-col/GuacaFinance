@@ -96,6 +96,12 @@ export function SelectField({
   if (!fine) {
     return (
       <NativeSelect name={name} value={value} onPick={set} required={required}>
+        {/* Nothing chosen yet (a dictated movement that did not name the account): say so instead of showing the first one. */}
+        {!value && !options.some((o) => o.value === "") && (
+          <option value="" disabled>
+            {placeholder}
+          </option>
+        )}
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.star ? `★ ${o.label}` : o.label}

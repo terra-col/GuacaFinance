@@ -1,0 +1,117 @@
+import { geminiModels, retryable } from "@/lib/ai-provider";
+import { knownCategories, todayInBogota, type AccountKind } from "@/lib/finance";
+import { createClient } from "@/lib/supabase/server";
+import { draftInstructions, draftSchema, geminiAnswer, readDictation, type DraftContext } from "@/lib/voice-draft";
+
+/** A voice note of about 45 s at 16 kHz, in base64; the phone stops recording at 30 s. */
+const MAX_AUDIO = 1_600_000;
+const MAX_TEXT = 500;
+/** How long the person waits at most before the empty form opens. */
+const LIMIT_MS = 25_000;
+/** Dictations per person in ten minutes: plenty for recording by voice, not for a script. */
+const PER_TEN_MINUTES = 40;
+const recent = new Map<string, number[]>();
+
+/** Gemini's address; GUACA_GEMINI_BASE points it at a stand-in during end-to-end tests. */
+const generateUrl = (model: string) => `${process.env.GUACA_GEMINI_BASE || "https://generativelanguage.googleapis.com"}/v1beta/models/${model}:generateContent`;
+
+/**
+ * Turns what the person said (a WAV voice note) or wrote into a draft of the «Nuevo movimiento»
+ * form. Nothing is saved here: the form opens filled in and the person saves it. Their accounts
+ * and categories are read with their session, so Row Level Security applies.
+ */
+export async function POST(request: Request) {
+  if (!process.env.GEMINI_API_KEY) return Response.json({ error: "Dictar no está disponible ahora." }, { status: 503 });
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return Response.json({ error: "Inicia sesión de nuevo." }, { status: 401 });
+
+  const now = Date.now();
+  const mine = (recent.get(user.id) ?? []).filter((t) => now - t < 10 * 60_000);
+  if (mine.length >= PER_TEN_MINUTES) return Response.json({ error: "Dictaste muchos seguidos. Espera unos minutos o escríbelo." }, { status: 429 });
+  recent.set(user.id, [...mine, now]);
+
+  let audio = "";
+  let typed = "";
+  try {
+    const body = await request.json();
+    audio = typeof body?.audio === "string" ? body.audio : "";
+    typed = typeof body?.text === "string" ? body.text.trim() : "";
+  } catch {
+    return Response.json({ error: "No pude leer lo que mandaste." }, { status: 400 });
+  }
+  if (audio ? audio.length > MAX_AUDIO || !/^[A-Za-z0-9+/]+=*$/.test(audio) : !typed || typed.length > MAX_TEXT) {
+    return Response.json({ error: audio ? "La nota de voz es muy larga. Dilo en menos de 30 segundos." : "Escribe qué pasó." }, { status: 400 });
+  }
+
+  const ctx = await draftContext(supabase);
+  if (!ctx) return Response.json({ error: "No pude leer tus cuentas. Intenta de nuevo." }, { status: 500 });
+  if (!ctx.accounts.length) return Response.json({ error: "Primero agrega una cuenta en Inicio." }, { status: 400 });
+
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: draftInstructions(ctx) }] },
+    contents: [{ role: "user", parts: audio ? [{ inlineData: { mimeType: "audio/wav", data: audio } }, { text: "Esta es la nota de voz de la persona." }] : [{ text: typed }] }],
+    // Room for the model's thinking too, which counts against the limit: a cut answer is not JSON.
+    generationConfig: { responseMimeType: "application/json", responseSchema: draftSchema(ctx), maxOutputTokens: 8192 },
+  });
+  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(LIMIT_MS)]);
+  const ask = (model: string) =>
+    fetch(generateUrl(model), { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! }, body, signal }).catch(() => null);
+
+  // Same as the advisor: one more try when a model is overloaded, then the next model.
+  // What the person said is never logged, only how each model answered.
+  let status: number | null = null;
+  for (const [index, model] of geminiModels().entries()) {
+    for (const wait of [0, 800]) {
+      if (wait) await new Promise((r) => setTimeout(r, wait));
+      const res = await ask(model);
+      status = res?.status ?? null;
+      if (res?.ok) {
+        let parsed: unknown = null;
+        try {
+          parsed = JSON.parse(geminiAnswer(await res.json()));
+        } catch {
+          // Not JSON: treated as not understood.
+        }
+        const dictation = readDictation(parsed, ctx);
+        if (!dictation) return Response.json({ error: "No te entendí. Intenta otra vez o escríbelo." }, { status: 422 });
+        return Response.json(dictation);
+      }
+      console.error(`dictado: Gemini ${model} answered`, status);
+      if (signal.aborted) break;
+      if (index > 0 && status === 404) break;
+      if (!retryable(status) || status !== 503) break;
+    }
+    if (signal.aborted || (status !== null && !retryable(status) && status !== 404)) break;
+  }
+  const message = signal.aborted
+    ? "Tardó demasiado en entenderte. Intenta otra vez o escríbelo."
+    : status === 429
+      ? "Llegamos al límite de Gemini por ahora. Espera un momento o escríbelo."
+      : "No pude entenderte ahora. Intenta otra vez o escríbelo.";
+  return Response.json({ error: message }, { status: 502 });
+}
+
+/** The person's accounts and categories, as the form offers them. */
+async function draftContext(supabase: Awaited<ReturnType<typeof createClient>>): Promise<DraftContext | null> {
+  const [accounts, currencies, usedInTxs, usedInBills, budgeted, transfers] = await Promise.all([
+    supabase.from("accounts").select("id, name, kind").order("created_at"),
+    // Its own read: before migration 0030 there is no currency and everything is in pesos.
+    supabase.from("accounts").select("id, currency"),
+    supabase.from("transactions").select("category").not("category", "is", null).order("created_at", { ascending: false }).limit(1000),
+    supabase.from("bills").select("category").not("category", "is", null),
+    supabase.from("budgets").select("category"),
+    supabase.rpc("transfers_ready"),
+  ]);
+  if (accounts.error) return null;
+  const currencyOf = new Map((currencies.data ?? []).map((r) => [r.id as string, r.currency as string]));
+  return {
+    accounts: (accounts.data ?? []).map((a) => ({ id: a.id as string, name: a.name as string, kind: a.kind as AccountKind, currency: currencyOf.get(a.id as string) ?? "COP" })),
+    categories: knownCategories([...(usedInTxs.data ?? []), ...(usedInBills.data ?? []), ...(budgeted.data ?? [])].map((r) => r.category as string)),
+    today: todayInBogota(),
+    transfers: !transfers.error,
+  };
+}
