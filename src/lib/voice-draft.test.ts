@@ -223,8 +223,47 @@ test("dictation: the people go to the AI by name only, and the schema only takes
   assert.doesNotMatch(text, /m-ana|c-dani/);
   const schema = draftSchema(withPeople) as { properties: Record<string, { enum?: string[] }> };
   assert.deepEqual(schema.properties.split_with.enum, ["p:ana", "p:nuevo", "g:casa"]);
-  assert.deepEqual(schema.properties.split_how.enum, ["iguales", "otros"]);
+  assert.deepEqual(schema.properties.split_how.enum, ["iguales", "otros", "porcentajes", "montos"]);
   // Without people, nothing about dividing.
   assert.doesNotMatch(draftInstructions(ctx), /split_with/);
   assert.equal("split_with" in (draftSchema(ctx) as { properties: object }).properties, false);
+});
+
+test("dictation: divided in percentages or amounts, with the one left unsaid taking the rest", () => {
+  // «Pagué 10.000 con Ana y yo pago el 30 %»: Ana takes the 70 %.
+  const thirty = readDictation(answer({ split_with: "p:ana", paid_by: "yo", split_how: "porcentajes", split_parts: [{ quien: "yo", valor: 30 }] }), withPeople)!;
+  assert.deepEqual(thirty.draft!.split, { with: "p:ana", paidBy: "m-yo", among: "percent", parts: [{ id: "m-yo", value: 3000 }, { id: "m-ana", value: 7000 }] });
+  assert.deepEqual(thirty.draft!.unsure, []);
+  // Amounts: «a mí me tocan 4 mil», of 10.000 between two.
+  const pesos = readDictation(answer({ split_with: "p:ana", paid_by: "Ana", split_how: "montos", split_parts: [{ quien: "yo", valor: 4000 }] }), withPeople)!;
+  assert.deepEqual(pesos.draft!.split, { with: "p:ana", paidBy: "m-ana", among: "exact", parts: [{ id: "m-yo", value: 4000 }, { id: "m-ana", value: 6000 }] });
+  // A group: two said, the third takes the rest; someone with 0 is left out.
+  const group = readDictation(answer({ split_with: "g:casa", paid_by: "yo", split_how: "porcentajes", split_parts: [{ quien: "yo", valor: 50 }, { quien: "Dani", valor: 50 }] }), withPeople)!;
+  assert.deepEqual(group.draft!.split!.parts, [{ id: "c-yo", value: 5000 }, { id: "c-dani", value: 5000 }]);
+  const third = readDictation(answer({ split_with: "g:casa", paid_by: "yo", split_how: "porcentajes", split_parts: [{ quien: "yo", valor: 20 }, { quien: "Ana Ríos", valor: 30 }] }), withPeople)!;
+  assert.deepEqual(third.draft!.split!.parts, [{ id: "c-yo", value: 2000 }, { id: "c-ana", value: 3000 }, { id: "c-dani", value: 5000 }]);
+});
+
+test("dictation: parts that do not add up, or name a stranger, go back to equal parts to review", () => {
+  for (const parts of [[{ quien: "yo", valor: 30 }, { quien: "Ana", valor: 30 }], [{ quien: "Eva", valor: 50 }], [{ quien: "yo", valor: 120 }], []]) {
+    const d = readDictation(answer({ split_with: "p:ana", paid_by: "yo", split_how: "porcentajes", split_parts: parts }), withPeople)!.draft!;
+    assert.equal(d.split!.among, "equal", JSON.stringify(parts));
+    assert.ok(d.unsure.includes("split"), JSON.stringify(parts));
+  }
+  // Amounts with no amount said cannot be checked.
+  const noAmount = readDictation(answer({ amount: null, split_with: "p:ana", paid_by: "yo", split_how: "montos", split_parts: [{ quien: "yo", valor: 4000 }] }), withPeople)!.draft!;
+  assert.equal(noAmount.split!.among, "equal");
+  assert.ok(noAmount.unsure.includes("split"));
+  // Who paid unsaid: the person speaking, to review.
+  const payer = readDictation(answer({ split_with: "p:ana", paid_by: null, split_how: "iguales" }), withPeople)!.draft!;
+  assert.equal(payer.split!.paidBy, "m-yo");
+  assert.ok(payer.unsure.includes("split"));
+});
+
+test("dictation: a date not said is today, with nothing to review", () => {
+  const d = readDictation(answer({ date: null, unsure: ["date"] }), ctx)!.draft!;
+  assert.equal(d.date, "2026-12-03");
+  assert.deepEqual(d.unsure, []);
+  // Said but out of range: today, to review.
+  assert.ok(readDictation(answer({ date: "2027-01-10" }), ctx)!.draft!.unsure.includes("date"));
 });

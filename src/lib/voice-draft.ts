@@ -43,8 +43,13 @@ export interface DraftPeople {
 export interface DraftSplit {
   with: string;
   paidBy: string;
-  /** «equal»: everyone in equal parts; «others»: all of it falls on the ones who did not pay. */
-  among: "equal" | "others";
+  /**
+   * «equal»: everyone in equal parts; «others»: all of it falls on the ones who did not pay;
+   * «percent» and «exact»: each one's part in `parts`, as the split form keeps them.
+   */
+  among: "equal" | "others" | "percent" | "exact";
+  /** Percent: hundredths (30 % is 3000); exact: pesos. Members left out pay nothing. */
+  parts?: { id: string; value: number }[];
 }
 
 export interface DraftRecurring {
@@ -155,8 +160,9 @@ Campos:
 - note: qué fue, en pocas palabras y sin repetir el monto ni la cuenta («Almuerzo con Ana»). "" si no dijo nada más.
 ${shared ? `- split_with: solo en un gasto que dijo que divide o comparte («a medias con Ana», «entre todos los de la casa», «Ana pagó la cena»): el id de la persona o el grupo de la lista de abajo; acepta nombres parecidos. Si nombra a alguien que está en un grupo y en una cuenta solo con esa persona, usa la de esa persona salvo que nombre el grupo. null si no lo divide o si no sabes con quién (y entonces, si sí dijo que lo divide, pon "split" en unsure).
 - paid_by: solo con split_with: "yo" si pagó la persona que habla; si pagó otra, su nombre tal como está en integrantes. null si no se sabe.
-- split_how: solo con split_with: "iguales" (por partes iguales entre todos, «a medias»); "otros" (quien pagó no pone nada: «me lo debe todo», «le presté», «se lo debo todo»). null si lo divide de otra forma (montos, porcentajes) y entonces pon "split" en unsure.
-` : ""}- unsure: los campos que no dijo o que no son claros.
+- split_how: solo con split_with: "iguales" (por partes iguales entre todos, «a medias»); "otros" (quien pagó no pone nada: «me lo debe todo», «le presté», «se lo debo todo»); "porcentajes" («yo pago el 30 %», «60 y 40»); "montos" («a mí me tocan 4 mil y a Ana 6 mil»). null si no dijo cómo.
+- split_parts: solo con "porcentajes" o "montos": la parte de cada quien, [{"quien": "yo" o el nombre tal como está en integrantes, "valor": el porcentaje (30 = 30 %) o los pesos}]. Si nombra la parte de unos y falta una sola persona, ponle a ella lo que falta. null en los demás casos.
+` : ""}- unsure: los campos que dijo de forma poco clara, o que faltan para guardar. Una fecha que no dijo es hoy y no va en unsure.
 
 Cuentas: ${JSON.stringify(accounts)}
 Categorías: ${JSON.stringify(ctx.categories)}${shared ? `
@@ -179,7 +185,7 @@ export function draftSchema(ctx: DraftContext) {
     category: nullableEnum(ctx.categories),
     date: { type: "STRING", nullable: true },
     note: { type: "STRING" },
-    ...(ctx.people?.length ? { split_with: nullableEnum(ctx.people.map((t) => t.key)), paid_by: { type: "STRING", nullable: true }, split_how: nullableEnum(["iguales", "otros"]) } : {}),
+    ...(ctx.people?.length ? { split_with: nullableEnum(ctx.people.map((t) => t.key)), paid_by: { type: "STRING", nullable: true }, split_how: nullableEnum(["iguales", "otros", "porcentajes", "montos"]), split_parts: { type: "ARRAY", nullable: true, items: { type: "OBJECT", properties: { quien: { type: "STRING" }, valor: { type: "NUMBER" } }, required: ["quien", "valor"] } } } : {}),
     unsure: { type: "ARRAY", items: { type: "STRING", enum: [...DRAFT_FIELDS] } },
   };
   return { type: "OBJECT", properties, required: Object.keys(properties), propertyOrdering: Object.keys(properties) };
@@ -255,8 +261,10 @@ export function readDictation(raw: unknown, ctx: DraftContext): Dictation | null
 
   const date = readDate(r.date, ctx.today, daysBefore(ctx.today, OLDEST_DAYS));
   if (!date) unsure.add("date");
+  // Unsaid is today, as when it is written by hand: nothing to review.
+  else if (!text(r.date, 10)) unsure.delete("date");
 
-  const split = kind === "expense" ? readSplit(r, ctx, unsure) : null;
+  const split = kind === "expense" ? readSplit(r, ctx, unsure, amount) : null;
 
   // Only what applies to this kind of movement.
   if (kind !== "expense") unsure.delete("category");
@@ -288,22 +296,54 @@ const firstWord = (name: string) => name.split(/\s+/)[0];
  * one of its members (the person speaking when unsaid or unclear, marked to review); an unclear
  * way of dividing becomes equal parts, also to review.
  */
-function readSplit(r: Record<string, unknown>, ctx: DraftContext, unsure: Set<DraftField>): DraftSplit | null {
+function readSplit(r: Record<string, unknown>, ctx: DraftContext, unsure: Set<DraftField>, amount: number | null): DraftSplit | null {
   const target = (ctx.people ?? []).find((t) => t.key === r.split_with);
   if (!target) return null;
-  let paidBy = target.me;
-  const said = plainName(text(r.paid_by, 60));
-  if (said && !["yo", "mi", "me"].includes(said)) {
+  /** A member by what was said: «yo», the whole name, or a first name only one of them has. */
+  const memberOf = (name: unknown): string | undefined => {
+    const said = plainName(text(name, 60));
+    if (["yo", "mi", "me"].includes(said)) return target.me;
     const others = target.members.filter((m) => m.id !== target.me);
     const whole = others.filter((m) => plainName(m.name) === said);
     const first = others.filter((m) => firstWord(plainName(m.name)) === firstWord(said));
-    const found = whole.length === 1 ? whole[0] : first.length === 1 ? first[0] : undefined;
-    if (found) paidBy = found.id;
-    else unsure.add("split");
-  } else if (!said) unsure.add("split");
-  const among = r.split_how === "otros" ? "others" : "equal";
-  if (r.split_how !== "otros" && r.split_how !== "iguales") unsure.add("split");
-  return { with: target.key, paidBy, among };
+    return (whole.length === 1 ? whole[0] : first.length === 1 ? first[0] : undefined)?.id;
+  };
+  const payer = r.paid_by ? memberOf(r.paid_by) : undefined;
+  if (!payer) unsure.add("split");
+  const paidBy = payer ?? target.me;
+  const base = { with: target.key, paidBy };
+
+  if (r.split_how === "iguales") return { ...base, among: "equal" };
+  if (r.split_how === "otros") return { ...base, among: "others" };
+  if (r.split_how === "porcentajes" || r.split_how === "montos") {
+    const parts = readParts(r.split_parts, memberOf, target.members.map((m) => m.id), r.split_how === "porcentajes" ? 10_000 : amount, r.split_how === "porcentajes" ? 100 : 1);
+    if (parts) return { ...base, among: r.split_how === "porcentajes" ? "percent" : "exact", parts };
+  }
+  // Not said, or the parts do not add up: equal parts, to review.
+  unsure.add("split");
+  return { ...base, among: "equal" };
+}
+
+/**
+ * Each one's part, as said, adding up to `whole` (10.000 hundredths of a percent, or the amount in
+ * pesos). With one member unsaid, the rest is theirs: «yo pago el 30 %» between two is 30 and 70.
+ * Null when someone is unknown, said twice, or it does not add up.
+ */
+function readParts(raw: unknown, memberOf: (name: unknown) => string | undefined, members: string[], whole: number | null, scale: number): { id: string; value: number }[] | null {
+  if (!Array.isArray(raw) || raw.length === 0 || !whole) return null;
+  const parts: { id: string; value: number }[] = [];
+  for (const part of raw) {
+    const { quien, valor } = (part ?? {}) as { quien?: unknown; valor?: unknown };
+    const id = memberOf(quien);
+    if (!id || parts.some((p) => p.id === id) || typeof valor !== "number" || !Number.isFinite(valor) || valor < 0) return null;
+    parts.push({ id, value: Math.round(valor * scale) });
+  }
+  const missing = members.filter((id) => !parts.some((p) => p.id === id));
+  const sum = parts.reduce((total, p) => total + p.value, 0);
+  if (sum < whole && missing.length === 1) parts.push({ id: missing[0], value: whole - sum });
+  if (parts.reduce((total, p) => total + p.value, 0) !== whole) return null;
+  // In the members' order, as the split form lists them; nobody with nothing.
+  return members.flatMap((id) => parts.filter((p) => p.id === id && p.value > 0));
 }
 
 /** The said date when it is a real day in range, today when none was said, null when it does not fit. */

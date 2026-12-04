@@ -65,9 +65,13 @@ export function SplitWith({
     const target = found.targets.find((t) => t.key === preset.with);
     if (!target || value) return;
     const paidBy = target.members.some((m) => m.id === preset.paidBy) ? preset.paidBy : target.me;
-    const draft = newDraft(target.members, paidBy);
+    const ids = target.members.map((m) => m.id);
+    // In percentages or amounts: those parts, as the split panel keeps them (only members of this target).
+    const parts = preset.parts?.filter((p) => ids.includes(p.id));
+    const way = (preset.among === "percent" || preset.among === "exact") && parts?.length ? { mode: preset.among, parts } : undefined;
+    const draft = newDraft(target.members, paidBy, way);
     // «Me lo debe todo»: whoever paid puts nothing in.
-    if (preset.among === "others") draft.included = target.members.map((m) => m.id).filter((id) => id !== paidBy);
+    if (preset.among === "others") draft.included = ids.filter((id) => id !== paidBy);
     onChange({ target, draft });
   }, [found, preset, value, onChange]);
   const chosen = value?.target;
