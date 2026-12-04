@@ -145,7 +145,7 @@
   min-height: var(--g-control-h);
   padding: 10px 14px;
   border-radius: var(--g-radius-m);
-  border: 1px solid var(--g-ink-3);
+  border: 1px solid var(--g-field-line);
   background: var(--g-chip);
   color: var(--g-ink);
   font: var(--g-text-body);

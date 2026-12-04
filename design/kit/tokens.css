@@ -123,6 +123,8 @@
   --g-seg-track: rgb(150 80 40 / 0.1);
   --g-seg-edge: rgb(150 80 40 / 0.1);
   --g-hairline: rgb(120 60 30 / 0.1);
+  /* The edge of a field: 3:1 against it, so the box reads without a label. */
+  --g-field-line: #9a8273;
 
   --g-shadow-1: inset 0 1px 0 #ffffff, 0 6px 20px rgb(30 40 60 / 0.06);
   --g-shadow-2: 0 14px 36px rgb(80 40 20 / 0.14);
@@ -185,6 +187,7 @@
     --g-seg-track: rgb(255 255 255 / 0.07);
     --g-seg-edge: transparent;
     --g-hairline: rgb(255 255 255 / 0.07);
+    --g-field-line: #2a221f;
     --g-shadow-1: none;
     --g-shadow-2: 0 16px 30px -18px rgb(0 0 0 / 0.9);
     --g-shadow-3: 0 18px 40px -16px rgb(0 0 0 / 0.55);
@@ -244,6 +247,7 @@
   --g-seg-track: rgb(255 255 255 / 0.07);
   --g-seg-edge: transparent;
   --g-hairline: rgb(255 255 255 / 0.07);
+  --g-field-line: #2a221f;
   --g-shadow-1: none;
   --g-shadow-2: 0 16px 30px -18px rgb(0 0 0 / 0.9);
   --g-shadow-3: 0 18px 40px -16px rgb(0 0 0 / 0.55);

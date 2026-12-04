@@ -67,6 +67,7 @@ Para ver cómo se ven, abre `design/kit/preview.html`.
   - En el kit, `g-input`, y un selector envuelto en `g-select` con el ícono `chevronDown`. En la app, la clase `input`.
   - Letra de 16 px como mínimo, porque si es menor el iPhone hace zoom al tocar el campo.
   - Todos los campos de una hoja tienen la misma altura: `min-height: calc(1.5em + 1.25rem + 2px)`.
+  - El borde es `--field-line` (`--g-field-line` en el kit): de día `#9a8273`, 3,5:1 contra el campo, para que se vea la caja sin depender de la etiqueta; de noche la línea fina de siempre. Nunca `--line` en un campo de día: casi no se ve (1,3:1).
   - Fecha y selectores no usan el estilo de Safari, que ignora el relleno y la altura y corta el texto. Llevan `appearance: none`.
   - En el computador, los selectores son `SelectField` (la lista propia de Guaca). En pantallas táctiles, `SelectField` usa `.native-select`: el campo con nuestro estilo y la flecha `Chevron`, y al tocarlo abre la ruleta del sistema.
   - Un texto largo termina en «…», nunca cortado a la mitad.

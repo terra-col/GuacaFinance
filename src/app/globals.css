@@ -17,6 +17,8 @@
   --glass: rgb(255 255 255 / 0.62);
   --glass-line: rgb(255 255 255 / 0.95);
   --line: #ebdfd5;
+  /* The edge of a field: 3:1 against it (WCAG 1.4.11), so the box reads without a label. */
+  --field-line: #9a8273;
   /* Edges that must read as a shape (unselected chips, options): stronger than --line. */
   --line-strong: #d3bfb1;
   --ink: #2a1710;
@@ -91,6 +93,7 @@
     --glass: #161211;
     --glass-line: rgb(255 255 255 / 0.07);
     --line: #2a221f;
+    --field-line: #2a221f;
     --line-strong: #46382f;
     --ink: #f6efea;
     --ink-2: #cdbfb7;
@@ -149,6 +152,7 @@
   --glass: #161211;
   --glass-line: rgb(255 255 255 / 0.07);
   --line: #2a221f;
+  --field-line: #2a221f;
   --line-strong: #46382f;
   --ink: #f6efea;
   --ink-2: #cdbfb7;
@@ -322,6 +326,7 @@ body::before {
   .input {
     background: color-mix(in srgb, var(--surface) 70%, transparent);
     @apply w-full min-w-0 rounded-xl border border-line px-3.5 py-2.5 text-base font-normal text-ink outline-none transition-colors focus:border-brand;
+    border-color: var(--field-line);
     /* iPhone zooms into any field under 16 px, so fields never go smaller, whatever the size setting. */
     font-size: max(1rem, 16px);
   }
