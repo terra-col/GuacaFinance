@@ -1,4 +1,4 @@
-import { geminiModels, retryable } from "@/lib/ai-provider";
+import { geminiModels } from "@/lib/ai-provider";
 import { incomeChecklist, incomeRow } from "@/lib/budget";
 import { loadData } from "@/lib/data";
 import { knownCategories, monthlyChecklist, shiftMonth, todayInBogota, type AccountKind, type ChecklistItem } from "@/lib/finance";
@@ -9,7 +9,9 @@ import { draftInstructions, draftSchema, geminiAnswer, readDictation, type Draft
 const MAX_AUDIO = 1_600_000;
 const MAX_TEXT = 500;
 /** How long the person waits at most before the empty form opens. */
-const LIMIT_MS = 25_000;
+const LIMIT_MS = 40_000;
+/** One model's turn: past this it is too slow today, and the next one is asked. */
+const PER_MODEL_MS = 14_000;
 /** Dictations per person in ten minutes: plenty for recording by voice, not for a script. */
 const PER_TEN_MINUTES = 40;
 const recent = new Map<string, number[]>();
@@ -57,40 +59,44 @@ export async function POST(request: Request) {
     systemInstruction: { parts: [{ text: draftInstructions(ctx) }] },
     contents: [{ role: "user", parts: audio ? [{ inlineData: { mimeType: "audio/wav", data: audio } }, { text: "Esta es la nota de voz de la persona." }] : [{ text: typed }] }],
     // Room for the model's thinking too, which counts against the limit: a cut answer is not JSON.
-    generationConfig: { responseMimeType: "application/json", responseSchema: draftSchema(ctx), maxOutputTokens: 8192 },
+    // Low thinking: reading a short note into a form needs little, and the person is waiting
+    // (3.8 Flash thinks at medium by default, too slow here; every Gemini 3 Flash takes «low»).
+    generationConfig: { responseMimeType: "application/json", responseSchema: draftSchema(ctx), maxOutputTokens: 8192, thinkingConfig: { thinkingLevel: "low" } },
   });
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(LIMIT_MS)]);
   const ask = (model: string) =>
-    fetch(generateUrl(model), { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! }, body, signal }).catch(() => null);
+    fetch(generateUrl(model), {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
+      body,
+      signal: AbortSignal.any([signal, AbortSignal.timeout(PER_MODEL_MS)]),
+    }).catch(() => null);
 
-  // Same as the advisor: one more try when a model is overloaded, then the next model.
-  // What the person said is never logged, only how each model answered.
+  // The person is waiting: an overloaded or slow model hands over to the next one at once.
+  // What the person said is never logged, only how each model answered and how long it took.
   let status: number | null = null;
-  for (const [index, model] of geminiModels().entries()) {
-    for (const wait of [0, 800]) {
-      if (wait) await new Promise((r) => setTimeout(r, wait));
-      const res = await ask(model);
-      status = res?.status ?? null;
-      if (res?.ok) {
-        let parsed: unknown = null;
-        try {
-          parsed = JSON.parse(geminiAnswer(await res.json()));
-        } catch {
-          // Not JSON: treated as not understood.
-        }
-        const dictation = readDictation(parsed, ctx);
-        if (!dictation) return Response.json({ error: "No te entendí. Intenta otra vez o escríbelo." }, { status: 422 });
-        if (!dictation.recurring) return Response.json(dictation);
-        // A fixed bill or income: the row of Pagos it ticks, read the same way Pagos reads it.
-        const tick = await recurringTick(dictation.recurring, ctx);
-        return Response.json(typeof tick === "string" ? { heard: dictation.heard, draft: null, problem: tick } : { heard: dictation.heard, draft: null, tick });
+  for (const model of geminiModels()) {
+    if (signal.aborted) break;
+    const started = Date.now();
+    const res = await ask(model);
+    status = res?.status ?? null;
+    if (res?.ok) {
+      let parsed: unknown = null;
+      try {
+        parsed = JSON.parse(geminiAnswer(await res.json()));
+      } catch {
+        // Not JSON: treated as not understood.
       }
-      console.error(`dictado: Gemini ${model} answered`, status);
-      if (signal.aborted) break;
-      if (index > 0 && status === 404) break;
-      if (!retryable(status) || status !== 503) break;
+      const dictation = readDictation(parsed, ctx);
+      if (!dictation) return Response.json({ error: "No te entendí. Intenta otra vez o escríbelo." }, { status: 422 });
+      if (!dictation.recurring) return Response.json(dictation);
+      // A fixed bill or income: the row of Pagos it ticks, read the same way Pagos reads it.
+      const tick = await recurringTick(dictation.recurring, ctx);
+      return Response.json(typeof tick === "string" ? { heard: dictation.heard, draft: null, problem: tick } : { heard: dictation.heard, draft: null, tick });
     }
-    if (signal.aborted || (status !== null && !retryable(status) && status !== 404)) break;
+    console.error(`dictado: Gemini ${model} answered ${status ?? "nothing"} in ${Date.now() - started} ms`);
+    // A key that is wrong or not allowed fails the same with every model.
+    if (status === 401 || status === 403) break;
   }
   const message = signal.aborted
     ? "Tardó demasiado en entenderte. Intenta otra vez o escríbelo."

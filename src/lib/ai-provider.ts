@@ -18,7 +18,7 @@ export const GEMINI_MODEL = () => process.env.GUACA_GEMINI_MODEL || "gemini-3.8-
  */
 export function geminiModels(env: { main?: string; fallback?: string } = { main: process.env.GUACA_GEMINI_MODEL, fallback: process.env.GUACA_GEMINI_FALLBACK }): string[] {
   const main = env.main || "gemini-3.8-flash";
-  const rest = (env.fallback ?? "gemini-3.5-flash,gemini-3.1-flash-lite")
+  const rest = (env.fallback ?? "gemini-3.6-flash,gemini-3.1-flash-lite")
     .split(",")
     .map((m) => m.trim())
     .filter(Boolean);
