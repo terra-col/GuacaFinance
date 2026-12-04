@@ -1,7 +1,9 @@
 import { geminiModels, retryable } from "@/lib/ai-provider";
-import { knownCategories, todayInBogota, type AccountKind } from "@/lib/finance";
+import { incomeChecklist, incomeRow } from "@/lib/budget";
+import { loadData } from "@/lib/data";
+import { knownCategories, monthlyChecklist, shiftMonth, todayInBogota, type AccountKind, type ChecklistItem } from "@/lib/finance";
 import { createClient } from "@/lib/supabase/server";
-import { draftInstructions, draftSchema, geminiAnswer, readDictation, type DraftContext } from "@/lib/voice-draft";
+import { draftInstructions, draftSchema, geminiAnswer, readDictation, type DraftContext, type DraftRecurring, type RecurringDraft, type RecurringTick } from "@/lib/voice-draft";
 
 /** A voice note of about 45 s at 16 kHz, in base64; the phone stops recording at 30 s. */
 const MAX_AUDIO = 1_600_000;
@@ -78,7 +80,10 @@ export async function POST(request: Request) {
         }
         const dictation = readDictation(parsed, ctx);
         if (!dictation) return Response.json({ error: "No te entendí. Intenta otra vez o escríbelo." }, { status: 422 });
-        return Response.json(dictation);
+        if (!dictation.recurring) return Response.json(dictation);
+        // A fixed bill or income: the row of Pagos it ticks, read the same way Pagos reads it.
+        const tick = await recurringTick(dictation.recurring, ctx);
+        return Response.json(typeof tick === "string" ? { heard: dictation.heard, draft: null, problem: tick } : { heard: dictation.heard, draft: null, tick });
       }
       console.error(`dictado: Gemini ${model} answered`, status);
       if (signal.aborted) break;
@@ -95,9 +100,45 @@ export async function POST(request: Request) {
   return Response.json({ error: message }, { status: 502 });
 }
 
-/** The person's accounts and categories, as the form offers them. */
+/**
+ * The row of Pagos a dictated bill or income ticks: this month's still open (one not skipped
+ * first), else the next month's, paid early. When both are done, what to tell the person.
+ */
+async function recurringTick(draft: RecurringDraft, ctx: DraftContext): Promise<RecurringTick | string> {
+  const { accounts, bills, incomes, txs, skips, planned, today } = await loadData();
+  const name = ctx.recurring?.find((r) => r.id === draft.id)?.name ?? (draft.type === "bill" ? "Ese pago fijo" : "Ese ingreso");
+  const current = today.slice(0, 7);
+  let listed = false;
+  for (const month of [current, shiftMonth(current, 1)]) {
+    const rows: ChecklistItem[] =
+      draft.type === "bill"
+        ? monthlyChecklist(accounts, bills, txs, month, today, skips, planned).filter((i) => i.type === "bill" && i.id === draft.id)
+        : incomeChecklist(incomes, txs, month, today, skips, planned)
+            .map(incomeRow)
+            .filter((i) => i.id === draft.id);
+    listed ||= rows.length > 0;
+    const open = rows.filter((i) => !i.paid);
+    const item = open.find((i) => !i.skipped) ?? open[0];
+    if (item) return { draft, item, month };
+  }
+  if (!listed) return `«${name}» no está en Pagos este mes ni el próximo. Regístralo aquí como un movimiento.`;
+  return draft.type === "bill" ? `«${name}» ya está pagado este mes y el próximo.` : `«${name}» ya llegó este mes y el próximo.`;
+}
+
+/** The fixed bills and incomes that can still be ticked this month or the next, with their usual value in pesos. */
+function recurringOf(bills: Record<string, unknown>[], incomes: Record<string, unknown>[], month: string): DraftRecurring[] {
+  const next = shiftMonth(month, 1);
+  const running = (r: Record<string, unknown>) => (!r.ended_month || (r.ended_month as string) > month) && (!r.once_month || [month, next].includes(r.once_month as string));
+  const pesos = (r: Record<string, unknown>) => (!r.currency || r.currency === "COP") && typeof r.amount === "number" ? r.amount : null;
+  return [
+    ...bills.filter(running).map((b) => ({ type: "bill" as const, id: b.id as string, name: b.name as string, expected: pesos(b), pays: (b.pays_account as string | null) ?? null })),
+    ...incomes.filter(running).map((i) => ({ type: "income" as const, id: i.id as string, name: i.name as string, expected: pesos(i) })),
+  ];
+}
+
+/** The person's accounts, categories, fixed bills and incomes, as the forms offer them. */
 async function draftContext(supabase: Awaited<ReturnType<typeof createClient>>): Promise<DraftContext | null> {
-  const [accounts, currencies, usedInTxs, usedInBills, budgeted, transfers] = await Promise.all([
+  const [accounts, currencies, usedInTxs, usedInBills, budgeted, transfers, bills, incomes] = await Promise.all([
     supabase.from("accounts").select("id, name, kind").order("created_at"),
     // Its own read: before migration 0030 there is no currency and everything is in pesos.
     supabase.from("accounts").select("id, currency"),
@@ -105,13 +146,18 @@ async function draftContext(supabase: Awaited<ReturnType<typeof createClient>>):
     supabase.from("bills").select("category").not("category", "is", null),
     supabase.from("budgets").select("category"),
     supabase.rpc("transfers_ready"),
+    // All columns: the newer ones (currency, pays_account, once_month) may not exist yet.
+    supabase.from("bills").select("*").order("due_day"),
+    supabase.from("incomes").select("*").order("day"),
   ]);
   if (accounts.error) return null;
   const currencyOf = new Map((currencies.data ?? []).map((r) => [r.id as string, r.currency as string]));
+  const today = todayInBogota();
   return {
     accounts: (accounts.data ?? []).map((a) => ({ id: a.id as string, name: a.name as string, kind: a.kind as AccountKind, currency: currencyOf.get(a.id as string) ?? "COP" })),
     categories: knownCategories([...(usedInTxs.data ?? []), ...(usedInBills.data ?? []), ...(budgeted.data ?? [])].map((r) => r.category as string)),
-    today: todayInBogota(),
+    today,
     transfers: !transfers.error,
+    recurring: recurringOf(bills.data ?? [], incomes.data ?? [], today.slice(0, 7)),
   };
 }

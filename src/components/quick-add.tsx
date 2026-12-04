@@ -6,6 +6,7 @@ import { CoinDrop } from "./coin-drop";
 import { useDictation, type DictationOutcome } from "./dictation";
 import { Icon } from "./icons";
 import { Sheet } from "./modal";
+import { RecurringTickForm, tickAsMovement } from "./recurring-tick";
 import { TxForm } from "./tx-form";
 
 const OPEN_EVENT = "quick-add";
@@ -20,7 +21,7 @@ export function openQuickAdd(dictated?: DictationOutcome) {
  * tab bar on phones, a header button on wide screens, and any link to #nuevo.
  * Holding the «+» down dictates a movement; the sheet opens with it filled in.
  */
-export function QuickAdd({ accounts, today, voice = false }: { accounts: Pick<Account, "id" | "name" | "kind">[]; today: string; voice?: boolean }) {
+export function QuickAdd({ accounts, today, voice = false }: { accounts: Pick<Account, "id" | "name" | "kind" | "favorite" | "currency">[]; today: string; voice?: boolean }) {
   const [open, setOpen] = useState(false);
   const [round, setRound] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
@@ -67,7 +68,7 @@ export function QuickAdd({ accounts, today, voice = false }: { accounts: Pick<Ac
 
   return (
     <>
-      <Sheet open={open} onClose={close} title="Nuevo movimiento">
+      <Sheet open={open} onClose={close} title={dictated?.tick ? (dictated.tick.draft.type === "income" ? "Ingreso fijo" : "Pago fijo") : "Nuevo movimiento"}>
         {accounts.length === 0 ? (
           <p className="text-sm text-ink-2">Primero agrega una cuenta en Inicio: el movimiento necesita de dónde sale o a dónde llega la plata.</p>
         ) : (
@@ -114,16 +115,31 @@ export function QuickAdd({ accounts, today, voice = false }: { accounts: Pick<Ac
                 {dictated.problem}
               </p>
             )}
-            <TxForm
-              key={round}
-              accounts={accounts}
-              today={today}
-              draft={dictated?.draft ?? undefined}
-              onDone={(message) => {
-                setOpen(false);
-                setToast(message);
-              }}
-            />
+            {dictated?.tick ? (
+              <RecurringTickForm
+                key={round}
+                tick={dictated.tick}
+                accounts={accounts}
+                today={today}
+                onDone={(message) => {
+                  setOpen(false);
+                  setToast(message);
+                }}
+                // Not that bill or income: the same words as a movement.
+                onNotThis={() => show({ heard: dictated.heard, draft: tickAsMovement(dictated.tick!) })}
+              />
+            ) : (
+              <TxForm
+                key={round}
+                accounts={accounts}
+                today={today}
+                draft={dictated?.draft ?? undefined}
+                onDone={(message) => {
+                  setOpen(false);
+                  setToast(message);
+                }}
+              />
+            )}
           </div>
         )}
       </Sheet>

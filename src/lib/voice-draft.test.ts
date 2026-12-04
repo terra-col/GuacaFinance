@@ -99,6 +99,54 @@ test("dictation: the instructions name accounts and categories, never balances; 
   assert.deepEqual(schema.required, schema.propertyOrdering);
 });
 
+// Made-up fixed bills and incomes.
+const withRecurring: DraftContext = {
+  ...ctx,
+  recurring: [
+    { type: "bill", id: "b1", name: "Arriendo", expected: 1_200_000, pays: null },
+    { type: "bill", id: "b2", name: "Cuota Visa", expected: 300_000, pays: "a3" },
+    { type: "bill", id: "b3", name: "Luz", expected: null, pays: null },
+    { type: "income", id: "i1", name: "Salario", expected: 4_000_000 },
+  ],
+};
+
+test("dictation: a fixed bill paid is a tick of it, with its usual value when none was said", () => {
+  const r = readDictation(answer({ kind: "bill", recurring: "b1", amount: null, account: "a3", category: null, unsure: ["amount"] }), withRecurring)!;
+  assert.equal(r.draft, null);
+  assert.deepEqual(r.recurring, { type: "bill", id: "b1", amount: null, account: "a3", date: "2026-12-03", unsure: [] });
+  // No usual value: the amount must be written.
+  assert.deepEqual(readDictation(answer({ kind: "bill", recurring: "b3", amount: null }), withRecurring)!.recurring!.unsure, ["amount"]);
+});
+
+test("dictation: an instalment comes out of savings or cash; an income arrives at them", () => {
+  assert.equal(readDictation(answer({ kind: "bill", recurring: "b2", account: "a3" }), withRecurring)!.recurring!.account, null);
+  assert.equal(readDictation(answer({ kind: "bill", recurring: "b2", account: "a1" }), withRecurring)!.recurring!.account, "a1");
+  const salary = readDictation(answer({ kind: "scheduled", recurring: "i1", amount: 4_100_000, account: "a3" }), withRecurring)!.recurring!;
+  assert.deepEqual(salary, { type: "income", id: "i1", amount: 4_100_000, account: null, date: "2026-12-03", unsure: ["account"] });
+});
+
+test("dictation: a tick dates from this month; an unknown bill or income is a movement to review", () => {
+  assert.deepEqual(readDictation(answer({ kind: "bill", recurring: "b1", date: "2026-11-28" }), withRecurring)!.recurring!.unsure, ["date"]);
+  // A bill id with the income kind, or one that is not the person's.
+  const wrong = readDictation(answer({ kind: "scheduled", recurring: "b1", account: "a1", category: null }), withRecurring)!;
+  assert.equal(wrong.recurring, undefined);
+  assert.equal(wrong.draft!.kind, "income");
+  const unknown = readDictation(answer({ kind: "bill", recurring: "zz" }), withRecurring)!.draft!;
+  assert.equal(unknown.kind, "expense");
+  assert.ok(unknown.unsure.includes("kind"));
+});
+
+test("dictation: fixed bills and incomes in the instructions and the schema only when there are some", () => {
+  const text = draftInstructions(withRecurring);
+  assert.match(text, /Pagos fijos: .*"Arriendo".*"cuota_de":"Visa Oro"/);
+  assert.match(text, /Ingresos fijos: .*"Salario"/);
+  const schema = draftSchema(withRecurring) as { properties: Record<string, { enum?: string[] }> };
+  assert.deepEqual(schema.properties.kind.enum, ["expense", "income", "payment", "transfer", "bill", "scheduled"]);
+  assert.deepEqual(schema.properties.recurring.enum, ["b1", "b2", "b3", "i1"]);
+  assert.doesNotMatch(draftInstructions(ctx), /Pagos fijos|scheduled/);
+  assert.equal((draftSchema(ctx) as { properties: Record<string, unknown> }).properties.recurring, undefined);
+});
+
 test("dictation: Gemini's text without its thoughts", () => {
   assert.equal(geminiAnswer({ candidates: [{ content: { parts: [{ text: "pensando", thought: true }, { text: ' {"a":1} ' }] } }] }), '{"a":1}');
   assert.equal(geminiAnswer({}), "");

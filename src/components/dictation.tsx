@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Dictation } from "@/lib/voice-draft";
+import type { Dictation, RecurringTick } from "@/lib/voice-draft";
 import { downsample, encodeWav, peak, toBase64 } from "@/lib/wav";
 
 /**
- * What a dictation ends in: a draft (and what was heard) to open the form with, a problem to show
- * in it, or a hint for the «+» alone (released too soon, or while the phone asked for the microphone).
+ * What a dictation ends in: a draft (and what was heard) to open the form with, a fixed bill or
+ * income to tick, a problem to show in it, or a hint for the «+» alone (released too soon, or
+ * while the phone asked for the microphone).
  */
-export type DictationOutcome = Partial<Dictation> & { problem?: string; hint?: string };
+export type DictationOutcome = Partial<Dictation> & { tick?: RecurringTick; problem?: string; hint?: string };
 export type DictationPhase = "idle" | "starting" | "listening" | "thinking";
 
 /** The longest note: it sends itself at 30 s. */
@@ -38,8 +39,10 @@ function release(take: Take) {
 
 /** The server's answer as an outcome: never thrown, always something to show. */
 export async function dictationOutcome(res: Response): Promise<DictationOutcome> {
-  const data: (Dictation & { error?: string }) | null = await res.json().catch(() => null);
+  const data: (Dictation & { tick?: RecurringTick; problem?: string; error?: string }) | null = await res.json().catch(() => null);
   if (!res.ok || !data) return { problem: data?.error ?? "No pude entenderte ahora. Intenta otra vez o escríbelo." };
+  if (data.tick) return { heard: data.heard, tick: data.tick };
+  if (data.problem) return { heard: data.heard, problem: data.problem };
   if (!data.draft) return { heard: data.heard, problem: "No entendí un movimiento en lo que dijiste. Intenta otra vez o escríbelo." };
   return { heard: data.heard, draft: data.draft };
 }
