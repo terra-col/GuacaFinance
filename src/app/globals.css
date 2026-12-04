@@ -333,6 +333,16 @@ body::before {
     display: block;
     min-height: calc(1.5em + 1.25rem + 2px);
   }
+  /* The same for selects on touch screens: Safari's own one ignores the padding and clips the text. */
+  .native-select {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-height: calc(1.5em + 1.25rem + 2px);
+    padding-right: 2.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .input::-webkit-date-and-time-value {
     text-align: left;
   }

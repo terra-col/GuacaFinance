@@ -52,9 +52,15 @@ function NativeSelect({ value, onPick, children, ...rest }: { value: string; onP
     if ([...el.options].some((option) => option.value === value)) el.value = value;
   });
   return (
-    <select ref={select} className="input" value={value} onChange={(e) => onPick(e.target.value)} {...rest}>
-      {children}
-    </select>
+    // Drawn by Guaca, not by the phone: Safari's own select ignores the field's height and clips its text.
+    <span className="relative flex">
+      <select ref={select} className="input native-select" value={value} onChange={(e) => onPick(e.target.value)} {...rest}>
+        {children}
+      </select>
+      <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center">
+        <Chevron />
+      </span>
+    </span>
   );
 }
 
